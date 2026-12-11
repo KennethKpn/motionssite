@@ -1,0 +1,861 @@
+You are given a task to integrate an existing React component in the codebase
+
+The codebase should support:
+- shadcn project structure  
+- Tailwind CSS
+- Typescript
+
+If it doesn't, provide instructions on how to setup project via shadcn CLI, install Tailwind or Typescript.
+
+Determine the default path for components and styles. 
+If default path for components is not /components/ui, provide instructions on why it's important to create this folder
+Copy-paste this component to /components/ui folder:
+```tsx
+helix-ribbon-hero.tsx
+"use client"
+
+import * as React from "react"
+
+/**
+ * HelixRibbonHero — a portfolio hero on a flat colour field. The name lands
+ * letter by letter beside a small portrait; scrolling pulls the two lines of
+ * the name apart while a ribbon of project screenshots, bent around a helix,
+ * rises through the screen and spins past. When it has gone, the first six
+ * projects drop into a captioned grid.
+ *
+ * The section pins its stage for "screens" screen heights of scroll. "height"
+ * is the stage height and must be a definite length (default 100svh).
+ * autoPlay (off by default) runs the scroll story on a loop for an unattended
+ * preview; the first wheel, touch, key or scroll hands control back.
+ */
+
+export type HelixProject = {
+  /** Screenshot, about 3:2. */
+  src: string
+  /** Caption under the card in the closing grid. */
+  title: string
+}
+
+export interface HelixRibbonHeroProps {
+  /** Stage height. Must be a definite length. */
+  height?: string
+  /** Screen heights of scroll the story takes. */
+  screens?: number
+  /** First line of the headline. */
+  greeting?: string
+  /** Second line, set under the first. */
+  name?: string
+  portrait?: string
+  portraitAlt?: string
+  /** Up to twelve ride the ribbon; the first six fill the closing grid. */
+  projects?: HelixProject[]
+  brand?: string
+  links?: { label: string; href: string }[]
+  cta?: { label: string; href: string }
+  /** Small label beside the headline. */
+  count?: string
+  bio?: string
+  scrollHint?: string
+  /** Field colour. */
+  background?: string
+  /** Type colour. */
+  foreground?: string
+  autoPlay?: boolean
+  /** Google Fonts stylesheet, or null to bring your own Anton and Inter Tight. */
+  fontHref?: string | null
+  className?: string
+}
+
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;600;700&display=swap"
+const IMG = "https://kedhar-components.pages.dev/helix-ribbon-hero/"
+
+const DEFAULT_PROJECTS: HelixProject[] = [
+  { src: IMG + "client-01.webp", title: "Client 01" },
+  { src: IMG + "client-02.webp", title: "Client 02" },
+  { src: IMG + "client-03.webp", title: "Client 03" },
+  { src: IMG + "client-04.webp", title: "Client 04" },
+  { src: IMG + "client-05.webp", title: "Client 05" },
+  { src: IMG + "client-06.webp", title: "Client 06" },
+  { src: IMG + "client-07.webp", title: "Client 07" },
+  { src: IMG + "client-08.webp", title: "Client 08" },
+  { src: IMG + "client-09.webp", title: "Index" },
+  { src: IMG + "client-10.webp", title: "Journal" },
+  { src: IMG + "client-11.webp", title: "Studio" },
+  { src: IMG + "client-12.webp", title: "Archive" },
+]
+
+const DEFAULT_LINKS = [
+  { label: "Home", href: "#" },
+  { label: "Services", href: "#" },
+  { label: "About", href: "#" },
+  { label: "Contact", href: "mailto:kedhareswer.12110626@gmail.com" },
+]
+
+// #region motion
+export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
+/** 0 before a, 1 after b, linear between. */
+export const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+export const easeSine = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * t)
+
+/** Scroll windows of the story, 0 to 1 over the pin. */
+export const PHASE = {
+  bio: [0, 0.06],
+  split: [0.08, 0.36],
+  helix: [0.02, 0.62],
+  grid: [0.53, 0.63],
+  gridStagger: 0.026,
+  gridScroll: [0.8, 1],
+  /** reduced motion: fades in place instead */
+  calmOut: [0.04, 0.2],
+  calmIn: [0.42, 0.58],
+}
+
+/** Cards per helix turn, and the turn's rise in card heights. */
+export const HELIX = { perTurn: 7, slices: 4, pitch: 1.34, tiltZ: -17, tiltX: -9 }
+
+/** Headline lines slide apart: line one right, line two left, by this fraction of the width. */
+export function headline(p: number) {
+  const t = easeInOut(seg(p, PHASE.split[0], PHASE.split[1]))
+  return { l1: t, l2: -t, gone: t >= 1 }
+}
+
+/** Where the ribbon is: rise 0 = hidden below, 1 = gone above; spin in radians. */
+export function helix(p: number) {
+  const t = seg(p, PHASE.helix[0], PHASE.helix[1])
+  return { rise: easeSine(t) * 0.35 + t * 0.65, spin: -0.85 * Math.PI + t * 2.1 * Math.PI, t }
+}
+
+/** Landing progress of grid card i. */
+export function gridCard(p: number, i: number) {
+  const a = PHASE.grid[0] + i * PHASE.gridStagger
+  return easeOut(seg(p, a, a + (PHASE.grid[1] - PHASE.grid[0])))
+}
+
+export function gridScroll(p: number) {
+  return easeInOut(seg(p, PHASE.gridScroll[0], PHASE.gridScroll[1]))
+}
+
+/** Autoplay: play forward, hold on the grid, rewind, rest on the hero, repeat. */
+export const AUTO = { play: 10000, hold: 2400, rewind: 3400, rest: 1600 }
+export function autoProgress(ms: number) {
+  const cycle = AUTO.play + AUTO.hold + AUTO.rewind + AUTO.rest
+  const m = ((ms % cycle) + cycle) % cycle
+  if (m < AUTO.play) return easeSine(m / AUTO.play)
+  if (m < AUTO.play + AUTO.hold) return 1
+  if (m < AUTO.play + AUTO.hold + AUTO.rewind) return 1 - easeSine((m - AUTO.play - AUTO.hold) / AUTO.rewind)
+  return 0
+}
+// #endregion
+
+const CSS = [
+  ".hrh-root{position:relative;width:100%;isolation:isolate}",
+  ".hrh-root img{max-width:none;display:block}",
+  ".hrh-stage{position:sticky;top:0;overflow:hidden;color:var(--hrh-fg);background:var(--hrh-bg);--hrh-g:clamp(16px,2.2vw,32px);font-family:'Inter Tight',ui-sans-serif,system-ui,sans-serif}",
+  ".hrh-view{position:absolute;inset:0;perspective-origin:50% 50%}",
+  ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
+  ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
+  ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden}",
+  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase}",
+  ".hrh-ch{display:inline-block}",
+  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:#1c1c1c}",
+  ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
+  ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
+  ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
+  ".hrh-port img{width:100%;height:100%;object-fit:cover}",
+  ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}",
+  ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:var(--hrh-g);padding-top:calc(var(--hrh-g) * .7);padding-bottom:calc(var(--hrh-g) * .7);background:var(--hrh-bg);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1}",
+  ".hrh-nav a{color:inherit;text-decoration:none}",
+  ".hrh-nav a:hover{opacity:.7}",
+  ".hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}",
+  ".hrh-links span{opacity:.75}",
+  ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}",
+  ".hrh-bio{margin:0;max-width:24em;font-size:clamp(14px,1.3vw,19px);font-weight:600;line-height:1.22;letter-spacing:-0.01em}",
+  ".hrh-hint{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
+  ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
+  ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
+  ".hrh-card{position:absolute;left:0;top:0;opacity:0}",
+  ".hrh-card-img{position:relative;overflow:hidden;background:#eee}",
+  ".hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}",
+  ".hrh-cap{display:flex;justify-content:space-between;padding-top:10px;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}",
+  "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
+  "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
+  "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
+  "@media (max-width:719px){.hrh-links{display:none}}",
+  "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}",
+].join("
+")
+
+const px = (v: number) => v.toFixed(2) + "px"
+
+function prefersReduced() {
+  return typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+export default function HelixRibbonHero({
+  height = "100svh",
+  screens = 5,
+  greeting = "Hey, I'm",
+  name = "Kedhar’",
+  portrait = IMG + "portrait.webp",
+  portraitAlt = "Portrait of Kedhareswer",
+  projects = DEFAULT_PROJECTS,
+  brand = "Kedhareswer",
+  links = DEFAULT_LINKS,
+  cta = { label: "Book a call", href: "mailto:kedhareswer.12110626@gmail.com" },
+  count = "( 12 projects )",
+  bio = "Kedhareswer is a designer and front-end developer making interfaces, identities and motion for Client 1, Client 2 and Client 3.",
+  scrollHint = "Scroll down",
+  background = "#f2140c",
+  foreground = "#f7f3ee",
+  autoPlay = false,
+  fontHref = FONT_HREF,
+  className,
+}: HelixRibbonHeroProps) {
+  const rootRef = React.useRef(null as HTMLElement | null)
+  const stageRef = React.useRef(null as HTMLDivElement | null)
+  const viewRef = React.useRef(null as HTMLDivElement | null)
+  const groupRef = React.useRef(null as HTMLDivElement | null)
+  const screwRef = React.useRef(null as HTMLDivElement | null)
+  const l1Ref = React.useRef(null as HTMLDivElement | null)
+  const l2Ref = React.useRef(null as HTMLDivElement | null)
+  const portRef = React.useRef(null as HTMLDivElement | null)
+  const countRef = React.useRef(null as HTMLDivElement | null)
+  const footRef = React.useRef(null as HTMLDivElement | null)
+  const gridRef = React.useRef(null as HTMLDivElement | null)
+  // The ribbon's lower end leaves the screen last, while the grid lands, so
+  // the grid's six sit at its upper end and are gone before their tiles arrive.
+  const ribbon = projects.slice(0, 12).reverse()
+  const tiles = projects.slice(0, 6)
+  const [ready, setReady] = React.useState(false)
+  const [reduced, setReduced] = React.useState(false)
+
+  // Lay out once the faces are in (or after 2.5 s without them), so the
+  // headline is measured once and its intro plays once.
+  React.useEffect(() => {
+    setReduced(prefersReduced())
+    let live = true
+    const go = () => live && setReady(true)
+    const fonts = typeof document !== "undefined" ? document.fonts : undefined
+    const t = window.setTimeout(go, 2500)
+    if (fonts) {
+      Promise.all([fonts.load("400 100px Anton"), fonts.load("700 13px 'Inter Tight'")])
+        .catch(() => undefined)
+        .then(go)
+    } else go()
+    return () => {
+      live = false
+      window.clearTimeout(t)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    const root = rootRef.current
+    const stage = stageRef.current
+    const view = viewRef.current
+    const group = groupRef.current
+    const screw = screwRef.current
+    const l1 = l1Ref.current
+    const l2 = l2Ref.current
+    const port = portRef.current
+    const countEl = countRef.current
+    const foot = footRef.current
+    const grid = gridRef.current
+    if (!ready || !root || !stage || !view || !group || !screw || !l1 || !l2 || !port || !countEl || !foot || !grid) return
+    const slices = Array.from(screw.children) as HTMLDivElement[]
+    const cards = Array.from(grid.children) as HTMLDivElement[]
+    const n = ribbon.length
+    const S = HELIX.slices
+
+    // ---- layout, redone on resize and when the fonts land ----
+    const L = {
+      W: 0, H: 0, R: 0, cw: 0, ch: 0, pitch: 0, dTheta: 0, persp: 0, zHead: 0,
+      l1x: 0, l2x: 0, cols: 3, slot: [] as { x: number; y: number }[], tw: 0, th: 0, gridH: 0, top: 0, g: 0,
+    }
+    const layout = () => {
+      const W = stage.clientWidth
+      const H = stage.clientHeight
+      if (!W || !H) return
+      L.W = W
+      L.H = H
+      const mobile = W < 720
+      const g = parseFloat(getComputedStyle(foot).paddingLeft) || 24
+      L.g = g
+
+      // helix
+      const U = Math.max(Math.min(W, H * 1.6), H * 0.62)
+      L.cw = U * 0.4
+      L.ch = L.cw / 1.5
+      L.dTheta = (Math.PI * 2) / HELIX.perTurn
+      L.R = L.cw / L.dTheta
+      L.pitch = L.ch * HELIX.pitch
+      L.persp = U * 1.05
+      view.style.perspective = px(L.persp)
+      const sw = 2 * L.R * Math.sin(L.dTheta / S / 2)
+      const dy = (L.pitch * (L.dTheta / S)) / (Math.PI * 2)
+      const skew = (Math.atan2(dy, sw) * 180) / Math.PI
+      // two faces per slice, both readable: the back one is turned round and
+      // shows the mirror segment, so the ribbon never shows reversed text
+      for (let k = 0; k < slices.length; k++) {
+        const back = k % 2
+        const i = Math.floor(k / (2 * S))
+        const j = Math.floor(k / 2) % S
+        const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S)
+        const y = -(L.pitch * a) / (Math.PI * 2)
+        const el = slices[k]
+        // 1px of overlap each side hides the anti-aliasing hairline at every seam
+        el.style.width = px(sw + 2)
+        el.style.height = px(L.ch)
+        el.style.backgroundSize = px(sw * S) + " " + px(L.ch)
+        el.style.backgroundPosition = px(1 - (back ? S - 1 - j : j) * sw) + " 0px"
+        el.style.transform =
+          "rotateY(" + ((a * 180) / Math.PI).toFixed(3) + "deg) translate3d(" + px(-sw / 2 - 1) + "," + px(y - L.ch / 2 + dy / 2) + "," + px(L.R) + ") skewY(" + (-skew).toFixed(3) + "deg)" + (back ? " translateX(" + px(sw + 2) + ") rotateY(180deg)" : "")
+      }
+
+      // headline: measured at 100px, then fitted. It sits a little behind the
+      // ribbon's front so the near cards pass in front of it; its layout is
+      // enlarged by exactly what the perspective takes away, so it renders 1:1.
+      L.zHead = -L.R * 0.45
+      const s = L.persp / (L.persp - L.zHead)
+      l1.style.fontSize = "100px"
+      l2.style.fontSize = "100px"
+      const w1 = l1.offsetWidth
+      const w2 = l2.offsetWidth
+      // Anton's cap height and its baseline in a line-height: 1 box, as
+      // fractions of the font size (measured from rendered ink).
+      const cap = 0.86
+      const base = 0.925
+      const lead1 = l1.querySelector("[data-lead]") as HTMLElement | null
+      const o2 = lead1 ? lead1.offsetWidth / 100 : 0.5
+      const pw = cap * 0.8
+      const gap = 0.06
+      const lg = cap * 0.1
+      const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100)
+      const bh = cap * 2 + lg
+      const f = Math.min((mobile ? 0.9 : 0.8) * W / bw, (mobile ? 0.36 : 0.47) * H / bh)
+      const capH = cap * f
+      const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015)
+      const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2
+      const place = (el: HTMLElement, x: number, capTop: number) => {
+        el.style.fontSize = px(f / s)
+        el.dataset.x = String(x / s)
+        el.dataset.y = String((capTop - base * f + capH) / s)
+      }
+      place(l1, left, topY)
+      place(l2, left + o2 * f, topY + capH + lg * f)
+      L.l1x = left
+      L.l2x = left + o2 * f
+      port.style.width = px((pw * f) / s)
+      port.style.height = px(capH / s)
+      port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
+      port.dataset.y = String(topY / s)
+      // the count sits on the second line's baseline, left of it (under it on phones)
+      const ch = countEl.offsetHeight
+      const baseline2 = topY + capH * 2 + lg * f
+      if (mobile) {
+        countEl.style.left = px(W / 2 + left)
+        countEl.style.top = px(H / 2 + baseline2 + 22)
+      } else {
+        countEl.style.left = px(W / 2 + left)
+        countEl.style.top = px(H / 2 + baseline2 - ch)
+      }
+
+      // grid
+      const cols = mobile ? 2 : 3
+      const gx = mobile ? 12 : Math.round(g * 0.9)
+      const gy = mobile ? 22 : Math.round(g * 1.2)
+      const navH = (stage.querySelector(".hrh-nav") as HTMLElement).offsetHeight
+      L.cols = cols
+      L.tw = (W - 2 * g - (cols - 1) * gx) / cols
+      L.th = L.tw / 1.5
+      const capRow = 22
+      const rows = Math.ceil(tiles.length / cols)
+      L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
+      L.top = navH + (mobile ? 12 : g * 0.6)
+      L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }))
+      cards.forEach((c) => {
+        const img = c.firstElementChild as HTMLElement
+        img.style.width = px(L.tw)
+        img.style.height = px(L.th)
+        c.style.width = px(L.tw)
+      })
+      draw(true)
+    }
+
+    // ---- per frame ----
+    let cur = 0
+    let goal = 0
+    const shade = new Float32Array(slices.length).fill(-1)
+    const draw = (force?: boolean) => {
+      const p = cur
+      const { W, H } = L
+      if (!W) return
+      const calm = reduced
+
+      // headline + chrome
+      const hd = headline(p)
+      const out = calm ? 1 - seg(p, PHASE.calmOut[0], PHASE.calmOut[1]) : 1
+      const shift = W * 0.95
+      const z = L.zHead
+      const s = L.persp / (L.persp - z)
+      const setHead = (el: HTMLElement, dx: number) => {
+        const x = Number(el.dataset.x) + dx / s
+        const y = Number(el.dataset.y)
+        el.style.transform = "translate3d(" + px(x) + "," + px(y) + "," + px(z) + ")"
+        el.style.opacity = calm ? String(out) : hd.gone ? "0" : "1"
+      }
+      setHead(l1, calm ? 0 : hd.l1 * shift)
+      setHead(port, calm ? 0 : hd.l1 * shift)
+      setHead(l2, calm ? 0 : hd.l2 * shift)
+      const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1])
+      foot.style.opacity = String(1 - bioT)
+      foot.style.transform = "translateY(" + px(bioT * 40) + ")"
+      const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08)
+      countEl.style.opacity = String(1 - cT)
+      countEl.style.transform = "translateX(" + px(-cT * 30) + ")"
+
+      // helix
+      const hx = helix(p)
+      if (calm || hx.t <= 0 || hx.t >= 1) {
+        group.style.visibility = "hidden"
+      } else {
+        group.style.visibility = "visible"
+        const span = (L.pitch * ((n - 1) * L.dTheta)) / (Math.PI * 2)
+        const reach = H / 2 + span / 2 + L.ch * 1.6
+        const rise = reach - hx.rise * 2 * reach
+        const phi = hx.spin
+        const screwY = -(L.pitch * phi) / (Math.PI * 2)
+        const centre = -(span / 2) + screwY
+        group.style.transform =
+          "translate3d(" + px(-W * 0.04) + "," + px(rise - centre) + "," + px(-L.R) + ") rotateZ(" + HELIX.tiltZ + "deg) rotateX(" + HELIX.tiltX + "deg)"
+        screw.style.transform = "rotateY(" + ((phi * 180) / Math.PI).toFixed(3) + "deg) translateY(" + px(screwY) + ")"
+        for (let k = 0; k < slices.length; k++) {
+          const i = Math.floor(k / (2 * S))
+          const j = Math.floor(k / 2) % S
+          const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi
+          const c = k % 2 ? -Math.cos(a) : Math.cos(a)
+          if (c < -0.05) continue
+          const b = 0.66 + 0.34 * Math.max(0, c)
+          if (force || Math.abs(b - shade[k]) > 0.015) {
+            shade[k] = b
+            slices[k].style.filter = "brightness(" + b.toFixed(3) + ")"
+          }
+        }
+      }
+
+      // grid
+      const scrollY = gridScroll(p)
+      const avail = H - L.top - L.g
+      const landY = H * 0.4
+      const endY = L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH
+      const baseY = landY + (endY - landY) * scrollY
+      for (let i = 0; i < cards.length; i++) {
+        const el = cards[i]
+        const slot = L.slot[i]
+        const t = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i)
+        if (t <= 0) {
+          el.style.opacity = "0"
+          continue
+        }
+        const img = el.firstElementChild as HTMLElement
+        const cap = el.lastElementChild as HTMLElement
+        if (calm) {
+          el.style.opacity = String(t)
+          el.style.transform = "translate(" + px(slot.x) + "," + px(baseY + slot.y) + ")"
+          img.style.width = px(L.tw)
+          img.style.height = px(L.th)
+          cap.style.opacity = "1"
+          continue
+        }
+        // from the top edge, where the ribbon left, larger and tipped back
+        const k = 1 - t
+        const grow = 1 + 0.4 * k
+        const w = L.tw * grow
+        const h = L.th * grow
+        // each card arrives from its own side, so none crosses a landed one:
+        // the first row from the left, the top and the right, later rows from below
+        const row = Math.floor(i / L.cols)
+        const col = i % L.cols
+        const sx = slot.x - (w - L.tw) / 2
+        const sy = baseY + slot.y
+        let fromX = sx
+        let fromY = sy
+        if (row > 0) fromY = H + h * 0.1
+        else if (col === 0) fromX = -w * 1.05
+        else if (col === L.cols - 1) fromX = W + w * 0.05
+        else fromY = -h * 1.05
+        const x = sx + (fromX - sx) * k
+        const y = sy + (fromY - sy) * k
+        img.style.width = px(w)
+        img.style.height = px(h)
+        el.style.width = px(w)
+        el.style.opacity = String(Math.min(1, t * 3))
+        img.style.filter = k > 0.01 ? "blur(" + (k * 7).toFixed(2) + "px)" : ""
+        el.style.transform = "translate(" + px(x) + "," + px(y) + ") perspective(" + px(L.persp) + ") rotateX(" + (k * 16).toFixed(2) + "deg)"
+        cap.style.opacity = String(seg(t, 0.8, 1))
+      }
+    }
+
+    // ---- scroll, autoplay, loop ----
+    const target = () => {
+      const r = root.getBoundingClientRect()
+      const run = r.height - stage.offsetHeight
+      return run > 0 ? clamp01(-r.top / run) : 0
+    }
+    // autoplay only from the top of the scene, and never under reduced motion
+    let auto = autoPlay && !reduced && target() < 0.002
+    let autoT0 = -1
+    const INTRO = 1400
+    const stop = () => {
+      if (!auto) return
+      auto = false
+      goal = target()
+    }
+    let raf = 0
+    let last = performance.now()
+    const start = last
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - last)
+      last = now
+      if (auto) {
+        if (now - start > INTRO) {
+          if (autoT0 < 0) autoT0 = now
+          goal = autoProgress(now - autoT0)
+        } else goal = 0
+      } else goal = target()
+      if (reduced) cur = goal
+      else {
+        const k = 1 - Math.exp(-dt / (auto ? 40 : 110))
+        cur += (goal - cur) * k
+        if (Math.abs(goal - cur) < 0.00005) cur = goal
+      }
+      draw()
+      raf = visible ? requestAnimationFrame(tick) : 0
+    }
+    // the loop sleeps while the scene is off screen
+    let visible = true
+    const io = new IntersectionObserver((es) => {
+      visible = es[es.length - 1].isIntersecting
+      if (visible && !raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    })
+    io.observe(root)
+    const onUser = () => stop()
+    const onScroll = () => {
+      if (auto && Math.abs(target() - 0) > 0.002) stop()
+    }
+    window.addEventListener("wheel", onUser, { passive: true })
+    window.addEventListener("touchstart", onUser, { passive: true })
+    window.addEventListener("keydown", onUser)
+    window.addEventListener("scroll", onScroll, { passive: true })
+    const ro = new ResizeObserver(() => layout())
+    ro.observe(stage)
+    layout()
+    cur = auto ? 0 : target()
+    draw(true)
+    root.setAttribute("data-ready", "true")
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+      io.disconnect()
+      window.removeEventListener("wheel", onUser)
+      window.removeEventListener("touchstart", onUser)
+      window.removeEventListener("keydown", onUser)
+      window.removeEventListener("scroll", onScroll)
+    }
+  }, [ready, reduced, autoPlay, greeting, name, ribbon.length, tiles.length])
+
+  const letters = (text: string, delay0: number) =>
+    Array.from(text).map((c, i) => (
+      <span key={i} className="hrh-ch" style={{ animationDelay: delay0 + i * 0.045 + "s" }}>
+        {c === " " ? <span style={{ display: "inline-block", width: "0.12em" }} /> : c}
+      </span>
+    ))
+  const firstWord = greeting.split(" ")[0]
+  const restWords = greeting.slice(firstWord.length)
+
+  return (
+    <section
+      ref={rootRef}
+      className={"hrh-root" + (className ? " " + className : "")}
+      style={{ height: "calc(" + height + " * " + (screens + 1) + ")", ["--hrh-bg" as string]: background, ["--hrh-fg" as string]: foreground }}
+      aria-label={greeting + " " + name}
+    >
+      {fontHref && <link rel="stylesheet" href={fontHref} />}
+      <style>{CSS}</style>
+      <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
+        <div ref={viewRef} className="hrh-view">
+          <div className="hrh-scene">
+            <h1 ref={l1Ref} className="hrh-line" style={{ margin: 0 }} aria-label={greeting + " " + name}>
+              <span data-lead="" style={{ display: "inline-block" }}>
+                {letters(firstWord + " ", 0.08)}
+              </span>
+              {letters(restWords.trimStart(), 0.08 + (firstWord.length + 1) * 0.045)}
+            </h1>
+            <div ref={portRef} className="hrh-port">
+              <img src={portrait} alt={portraitAlt} width={480} height={600} style={{ maxWidth: "none" }} draggable={false} />
+            </div>
+            <div ref={l2Ref} className="hrh-line" aria-hidden="true">
+              {letters(name, 0.3)}
+            </div>
+            <div ref={groupRef} className="hrh-group" aria-hidden="true" style={{ visibility: "hidden" }}>
+              <div ref={screwRef} className="hrh-screw">
+                {ribbon.flatMap((pr, i) =>
+                  Array.from({ length: HELIX.slices * 2 }, (_, j) => (
+                    <div key={i + "-" + j} className="hrh-slice" style={{ backgroundImage: "url(" + JSON.stringify(pr.src) + ")" }} />
+                  )),
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div ref={countRef} className="hrh-count">
+          <span className="hrh-fade" style={{ display: "block" }}>
+            {count}
+          </span>
+        </div>
+
+        <div ref={gridRef} className="hrh-grid">
+          {tiles.map((pr, i) => (
+            <div key={i} className="hrh-card">
+              <div className="hrh-card-img">
+                <img src={pr.src} alt={pr.title} width={720} height={480} style={{ maxWidth: "none" }} loading="lazy" draggable={false} />
+              </div>
+              <div className="hrh-cap" style={{ opacity: 0 }}>
+                <span>{pr.title}</span>
+                <span>
+                  {i + 1}/{tiles.length}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div ref={footRef} className="hrh-foot">
+          <p className="hrh-bio hrh-fade">{bio}</p>
+          <span className="hrh-hint hrh-fade">{scrollHint}</span>
+        </div>
+
+        <nav className="hrh-nav hrh-fade" aria-label="Main">
+          <a href="#">{brand}</a>
+          <div className="hrh-links">
+            {links.map((l, i) => (
+              <React.Fragment key={l.label}>
+                {i > 0 && <span aria-hidden="true">/</span>}
+                <a href={l.href}>{l.label}</a>
+              </React.Fragment>
+            ))}
+          </div>
+          <a href={cta.href}>{cta.label}</a>
+        </nav>
+      </div>
+    </section>
+  )
+}
+
+
+demo.tsx
+"use client"
+
+import HelixRibbonHero from "@/components/ui/helix-ribbon-hero"
+
+export default function Demo() {
+  return (
+    // width: 100% is load-bearing. 21st centres every demo in a flex wrapper,
+    // and a flex item left at width: auto shrinks a full-bleed hero to a strip.
+    <main style={{ width: "100%" }}>
+      {/* autoPlay is for this unattended preview: the scroll story loops until you scroll. */}
+      <HelixRibbonHero autoPlay />
+    </main>
+  )
+}
+
+```
+
+Implementation Guidelines
+ 1. Analyze the component structure and identify all required dependencies
+ 2. Review the component's argumens and state
+ 3. Identify any required context providers or hooks and install them
+ 4. Questions to Ask
+ - What data/props will be passed to this component?
+ - Are there any specific state management requirements?
+ - Are there any required assets (images, icons, etc.)?
+ - What is the expected responsive behavior?
+ - What is the best place to use this component in the app?
+
+Steps to integrate
+ 0. Copy paste all the code above in the correct directories
+ 1. Install external dependencies
+ 2. Fill image assets with Unsplash stock images you know exist
+ 3. Use lucide-react icons for svgs or logos if component requires them
+Skip to main content
+motionssite
+Gemini
+Gemini 4 Hydrogen
+Ran for 45s
+
+Action history
+Here are key actions taken for the app:
+
+Built
+Les ajustements demandés ont été effectués :
+Éléments encerclés retirés : l'icône du panier en haut à droite, le sélecteur GALLERY | LIST, le bouton ENTER THE COLLECTION → et les flèches ← / → en bas à droite ont été supprimés.
+Libellé mis à jour : le mot Zestwell en haut à gauche a été remplacé par open/close.
+bien réalise ceci à la suite de notre production . # Harborlux — "Claim Your Summit" rainy-harbour penthouse hero
+Build a single full-screen hero for a fictional luxury real-estate brand called HARBORLUX. On load it plays a 7.3-second cinematic intro, then stays live with a moving rain sky. In order: a pair of black lacquer doors slides open from the centre seam onto a top-down drone shot of a skyscraper rooftop pool at night. The camera tilts up and pulls back to reveal a rainy neon harbour skyline. The shot then turns into four separate image layers that drift at different speeds (parallax), while a giant white word "Summit" rises in letter by letter. Finally a man in a long dark coat rises into frame from below, standing at a glass balcony railing with his back to us, and his head overlaps the bottom of the giant word. Everything below is exact. Rebuild it pixel for pixel.
+1. Media (use these exact URLs, do not re-host)
+All images go through the images.higgs.ai resizer. Change the w= value to suit the screen: 2000 is enough for a 1600-wide stage, and for 1x screens round the needed width up to the next hundred. Videos are linked directly.
+Asset	URL
+Doors (one image; the left half is the left door, the right half the right door)	https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_063048_97fd9a70-adbe-46bd-bfce-ec1004f6c7d8.png&w=2000&q=85
+Aerial rooftop still (top-down, first frame of the tilt)	https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_063055_ee1debcd-d200-484f-b94f-fad6dcffd4eb.png&w=2000&q=85
+Back layer: violet storm sky, clouds, misty mountain ridges, dark calm water, no buildings	https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_063251_24fbd7cc-00df-49ec-8fbf-d8a0349b1e98.png&w=2000&q=85
+Mid layer: the whole neon city skyline, harbour water with reflections and boats, near-shore towers; sky is transparent	https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_063252_b9f2fecf-9be0-485f-842f-3aa6bbc251f2.png&w=2000&q=85
+Front layer: the man from behind, the glass railing (metal top rail and posts, the glass itself fully transparent), the wet reflective stone floor, potted plants at both edges; everything else transparent	https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261117_063151_7804d758-a2eb-4499-9b56-8f493edbb206.png&w=2000&q=85
+Tilt video: top-down rooftop pool to the wide skyline (5.04 s, 1276×720, 24 fps, H.264, no audio). Its last frame equals the back and mid layers stacked.	https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_063355_a600befc-45d6-4a32-9db6-9d6565a89609.mp4
+Rain video: the back layer with pouring rain, racing clouds and rolling mist, locked camera (5.04 s, 1276×720, 24 fps, no audio). Its first frame equals the back layer.	https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261117_063703_04e54df7-2236-4dff-b95b-a9a34c1f78ec.mp4
+All five images and both videos share one 16:9 framing (2688×1520 source). They line up exactly when drawn into the same 16:9 box.
+2. Font
+Inter, a single variable file (weights 100–900, latin): https://fonts.gstatic.com/s/inter/v20/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2. Load it with @font-face (font-display swap, preloaded) and use it for everything. Weights used: 300 for the kicker, 400 for nav links, 600 for the wordmark, the active pill and the button, 700 for the giant word.
+3. Colours and page
+Token	Value	Use
+Page and hero background	#0D0A22	behind everything, seen only before the images load
+Ink	#180F3C	text on light pills and buttons
+Button	#F2B8C0 (hover #F7C9D0)	"Enquire"
+Text	#FFFFFF	wordmark, links, headline
+Nav glass	white at 14% opacity, 12 px backdrop blur, a 1 px inner ring of white at 12%	pill bar
+Link text	white at 88%	inactive nav links
+Top shade	linear gradient from rgba(13,8,40,.45) at the top to transparent, covering the top 45% of the back layer	keeps the white text readable on the sky
+The page is exactly one screen tall (100svh, minimum 520 px) with overflow hidden. The tab title is "Harborlux — Claim Your Summit". The meta description is "Harborlux: harbour-view penthouses above a city that never sleeps. Claim your summit."
+4. The stage (how every scene layer is placed)
+The hero is a full-viewport box, positioned relative, with isolation set.
+Inside it is a "stage": a 16:9 box that always covers the hero, centred both ways. Its width is the larger of the viewport width and the viewport height × 16/9; its height is that width × 9/16. At 1440×900 the stage is 1600×900, overhanging 80 px on each side.
+The stage holds, from back to front:
+Back layer: the back image, the two rain videos on top of it, and the top shade.
+Headline block: see section 6.
+Mid layer: the city image.
+Front layer: a glass tint panel, then the front image above it.
+Each layer fills the stage, and its image or video is object-fit cover. Transform origins: back 50% 40%, mid 50% 45%, front 50% 100%.
+Glass tint (the cut-out glass is fully clear, so this gives it body). It's a panel in the front layer:
+Position: left 5.2%, right 4.1%, top 57.9%, height 25.4%. That's exactly between the posts, from the top rail down to the floor.
+Fill: a vertical gradient from rgba(190,200,255,.10) to rgba(150,160,230,.05) at 60%, then rgba(120,130,210,.08).
+Backdrop filter: blur 1.2 px, saturate 1.05.
+Top edge: a 1 px highlight line in white at 18%.
+Positions in the scene, as % of the stage height:
+the top of the man's head: 35.9%
+the top of the metal rail: 57.9%
+the bottom of the glass: 83.3%
+the main mass of the skyline: from about 45%
+the tallest towers: from about 33%
+5. Nav (pinned to the viewport, not the stage)
+The unit u is the smaller of (viewport width ÷ 1440) and (viewport height ÷ 900). At 1440×900, u = 1 px.
+Bar: top 52u, height 48u, side padding 125u, font 15u. Three groups, spaced apart.
+Left: the wordmark "HARBORLUX", weight 600, 17u, letter-spacing 0.28em, white, linking to "/".
+Centre: the pill bar, absolutely centred on the viewport, full nav height.
+Bar: 5u padding, 6u gap, fully rounded, styled as the nav glass from section 3.
+Four links, each 38u tall with 0 22u padding and fully rounded: "Home" (active: white fill, ink text, weight 600), "The Firm", "Skyline Homes", "Talk To Us".
+Inactive links are 88% white. Hover adds a white 14% fill (0.25 s transition).
+Right: a 30u gap between two items.
+A globe outline icon (20u, 1.5 stroke: a circle, an equator line and a lens-shaped meridian), a 9u gap, then "Eng" at 90% white.
+The "Enquire" button: 44u tall, padding 0 27u, fully rounded, #F2B8C0 with ink text, weight 600. Hover lifts it 1 px and lightens it to #F7C9D0.
+6. Headline (inside the stage, between the back and mid layers)
+Text: the kicker "Claim Your" (weight 300, letter-spacing −0.01em) and the giant word "Summit" (weight 700, letter-spacing −0.045em, line-height 1, white). The giant word is one h1 with an aria-label of "Claim Your Summit", and each letter is wrapped in its own inline-block span so it can animate.
+Placement: the block spans the viewport width, horizontally centred on the viewport even when the stage overhangs.
+Size: measure the word at 100 px, then use the smallest of:
+(a) 62.5% of the stage width,
+(b) 92% of the viewport width,
+(c) the gap between the bottom of the nav (plus 3.5% of the viewport height) and the baseline, divided by 0.88.
+Turn each width into a font-size using the measured width per em. The result is about 290–295 px at 1440×900.
+Baseline: on landscape and desktop screens it sits at 43% of the stage height. That's just below the man's head top, so his head overlaps the lower part of "mm" and the tallest towers just touch the letters' feet. On portrait screens (height more than 1.2 × width), where the man is much larger, it sits at 36.2%, so his head only touches the base of the word.
+Kicker: its font-size is 0.118 × the word's size. Its top sits at the baseline minus the cap height (0.727 em) minus 0.02 em, so it rests on the cap line between the tall S and the lowercase letters. It's shifted 0.1 em left of centre.
+Layering: because the mid layer is above the headline, the city overlaps the word's feet. Because the front layer is above that, the man's head overlaps the word.
+7. Opening layers (above the stage)
+An "opening" box covering the hero (z-index 6) holds the aerial still and, on top of it, the tilt video. Both are object-fit cover, and the video starts transparent.
+A "doors" box covering the hero (z-index 7) holds two panels, each 50% wide and full height. Both use the door image at background-size 200% 100%. The left panel shows the image's left half (background-position 0 50%) and the right panel its right half (100% 50%). Together they show the whole closed door, with the seam exactly in the centre.
+8. The intro timeline (7.4 s, measured from the reference reel)
+One master clock. Every element is a Web Animation of the full 7.4 s duration with fill "both". Keyframe offsets are time ÷ 7400, and each keyframe carries the easing to the next one. The animations are created paused, and one requestAnimationFrame loop sets every animation's currentTime to the elapsed time. The intro starts only once the door image, the aerial, all three layer images and the tilt video (canplaythrough) are ready, plus a 120 ms pause. A failsafe starts it at 5 s regardless.
+Time (s)	Element	Motion
+0.02 → 1.13	Left door	translateX 0 → −101%, cubic-bezier(.1,.2,.8,1)
+0.02 → 1.24	Right door	translateX 0 → 101%, cubic-bezier(.4,.6,.9,1)
+1.19 → 1.47	Tilt video	opacity 0 → 1, ease-in-out (blends with the identical aerial still underneath)
+1.25 → 2.85	Tilt video playback	The whole 5.04 s clip plays inside this 1.6 s window, so playbackRate ≈ 3.13. Every frame, the rate is nudged toward the target time ((t − 1.25 s) ÷ 1.6 s × clip length), clamped to 0.85–1.2 × the base rate. At the end of the window the video is paused on its final frame. The clip eases in and out by itself (7% of its motion by 0.5 s of clip time, 96% by 3.5 s).
+2.45 → 2.95	Opening box (aerial + video)	opacity 1 → 0, cubic-bezier(.45,0,.55,1). The video is already at rest on its final frame, which is the back and mid layers stacked, so there's no visible change except the start of the rain.
+2.45 → 2.75	Nav	opacity 0 → 1, translateY −6 px → 0, ease-out
+2.45 → 3.10	Kicker	opacity 0 → 1, translate 0 0.5em → 0, cubic-bezier(.2,.65,.3,1)
+2.45 + i × 0.054 → +0.70	Letters S, u, m, m, i, t (i = 0–5)	opacity 0 → 1, translateY 0.14em → 0, cubic-bezier(.2,.65,.3,1). They reveal left to right, spread over 0.27 s.
+2.40 on	Rain video	starts playing (see section 9)
+2.90 → 3.70	Top shade	opacity 0 → 1, ease-in-out, so the sky doesn't darken in one step at the handoff
+2.90 → 4.30	Back layer	translateY 0 → −1.5%, cubic-bezier(.45,0,.35,1)
+2.90 → 4.30, hold to 4.60, → 6.90	Mid layer	translateY 0 → −4% with cubic-bezier(.45,0,.3,1), hold, then −4% → 0 with cubic-bezier(.45,0,.55,1). The city rises over the word's feet, then sinks back to uncover them.
+3.00 → 4.80	Headline block	translateY 6% → 0, cubic-bezier(.3,0,.4,1). The word drifts up after its reveal.
+3.35 → 6.00 → 7.30	Front layer	translateY 66% (fully below the frame) → −2.5% with cubic-bezier(.2,.5,.2,1). Most of the rise is done by about 4.5 s. Then it settles −2.5% → 0 with cubic-bezier(.45,0,.55,1), a soft bob at the end.
+7.4	Everything	at rest. The intro class is removed and the opening and door boxes are hidden.
+Start states, applied while an "intro" class is on the hero so nothing flashes before the clock starts: the nav at opacity 0, the letters and kicker at opacity 0, and the front layer at translateY 66%.
+9. The rain loop (back layer)
+There are two video elements with the same rain clip, stacked on the back image. Each is muted, plays inline, preloads, starts at opacity 0, and has a 0.7 s linear opacity transition. "On" means opacity 1. The loop uses only the first 3.6 s of the clip, because its colour drifts after that.
+When rain starts, video A goes to time 0, turns on, and plays.
+On timeupdate, when the active video passes 3.6 − 0.75 s, the other video goes to 0, plays and turns on, and the active one turns off. The 0.7 s crossfade hides the seam.
+The faded-out video pauses 0.8 s later.
+The two videos keep swapping like this indefinitely.
+10. Small screens
+Below 820 px wide: u becomes 1 px and the nav reflows.
+First row: the wordmark (14 px, letter-spacing 0.22em) on the left; on the right, Eng (13 px, 16 px globe) and the Enquire button (36 px tall, padding 0 16px, 13 px).
+Second row, full width with 12 px between rows: the pill bar, 40 px tall with 4 px padding. Its links are 32 px tall, 12 px text, padding 0 10px, and stretch to fill the bar.
+The nav sits 16 px from the top with 18 px side padding.
+At 360 px and narrower: links shrink to 11 px with 6 px padding.
+Short landscape screens (height up to 500 px):
+The nav is one row, 12 px from the top, 34 px tall, with 24 px side padding.
+Wordmark 13 px; 12 px text everywhere else.
+Enquire button 32 px tall.
+The pill bar is centred, 34 px tall with 28 px links.
+The stage: it always covers the screen, so on a portrait phone it's the full height and is cropped at the sides, keeping the man centred. The headline follows the sizing and portrait-baseline rules in section 6.
+Checked sizes: 1440×900, 1536×686, 390×844, 360×640, 844×390 and 768×1024. None scroll sideways.
+11. Reduced motion
+If the visitor prefers reduced motion, skip the intro and show the final frame at once: doors and opening hidden, everything at rest, no videos playing. The back layer's still image stands in for the rain.
+12. Acceptance checklist
+The doors split from the exact centre and are gone by 1.24 s.
+The rooftop pool turns into the tilt with no pop.
+The skyline doesn't jump at the handoff to layers (2.45–2.95 s).
+"Summit" reveals left to right while rising, and the nav fades in at the same time.
+The city overlaps the word's feet during 3–4.6 s, then sinks back.
+The man is fully hidden until about 3.4 s, rises, overshoots 2.5% and settles by 7.3 s.
+His head overlaps "mm" on desktop and touches the word's base on phones.
+The rain loop never visibly restarts.
+The nav and button are readable and clickable at every checked size.
+Nothing scrolls horizontally.
+No console errors.
+Gemini 4 Hydrogen
+Ran for 4m 16s
+
+Action history
+Here are key actions taken for the app:
+
+Built
+La nouvelle section Harborlux — « Claim Your Summit » a été intégrée à la suite de la galerie, avec la transition de scroll continu à la fin de la galerie pour y accéder :
+Scène & média exacts : scène 16:9 centrée couvrant le viewport avec redimensionnement dynamique images.higgs.ai (w= arrondi à la centaine supérieure jusqu'à 2000), fonte variable Inter préchargée (@font-face 100–900) et panneau de teinte vitrée entre les poteaux du garde-corps (top: 57.9%, height: 25.4%).
+Chorégraphie d'ouverture sur horloge unique (7,4 s) : déclenchée dès que la section entre dans le viewport et que les images/vidéo sont prêtes (+120 ms, failsafe 5 s) :
+Ouverture des deux portes laquées depuis la jonction centrale (0.02s → 1.13s / 1.24s).
+Fondu puis lecture accélérée du plan drone (1.25s → 2.85s) jusqu'à sa dernière image, suivie du fondu fluide vers les couches empilées.
+Apparition de la barre de navigation, de Claim Your et révélation lettre par lettre de Summit (S-u-m-m-i-t) dimensionné exactement par mesure réelle à 100px et calé sur la ligne de base (43% paysage / 36.2% portrait).
+Parallaxe des 3 couches (back, mid, front avec dépassement à -2.5% puis stabilisation à 7.3s) plaçant la skyline sur les pieds des lettres puis la tête de l'homme devant "mm".
+Boucle de pluie continue : double lecteur vidéo synchronisé par crossfade linéaire de 0.7s avant 3.6s pour une pluie sans coupure ni dérive chromatique (et image fixe automatique avec prefers-reduced-motion).
+Navigation & responsive : barre vitrée centrée, sélecteur de langue, bouton Enquire (#F2B8C0) et mises en page adaptatives sous 820px, 360px et format paysage compact (<= 500px de hauteur).
+remplace la troisiemme section par cette animation
+Paste November 26, 2026 - 4:13PM
+Gemini 4 Hydrogen
+Ran for 2m 56s
+
+Action history
+Here are key actions taken for the app:
+
+Built
+La troisième section a été remplacée par le composant HelixRibbonHero intégré dans components/ui/helix-ribbon-hero.tsx (résolu via l'alias @/*), à la suite de la galerie 3D. L'ancienne section Harborlux, son préchargement de police et ses styles associés ont été retirés proprement, et la compilation, la vérification TypeScript ainsi que les tests ont tous réussi.
+Make changes, add new features, ask for anything
+
+
+Aucun fichier choisiAucun fichier choisi
+
