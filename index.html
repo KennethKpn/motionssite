@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Portfolio Hero — Cinematic Showcase</title>
-  <meta name="description" content="Interactive cinematic portfolio hero with personal branding, layered portrait cutout, 3D laptop dive transition, and case study viewer." />
-  <meta property="og:title" content="Portfolio Hero — Cinematic Showcase" />
-  <meta property="og:description" content="Interactive cinematic portfolio hero with personal branding, layered portrait cutout, 3D laptop dive transition, and case study viewer." />
+  <title>KENNETH KPN — Craft &amp; Code · Portfolio</title>
+  <meta name="description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, atelier interactif et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
+  <meta property="og:title" content="KENNETH KPN — Craft &amp; Code · Portfolio" />
+  <meta property="og:description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, atelier interactif et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>document.documentElement.classList.add('js');</script>
   <style>
     @font-face {
@@ -54,12 +57,18 @@
       box-sizing: border-box;
     }
 
-    html,
+    html {
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+      background: var(--green-900);
+    }
+
     body {
       margin: 0;
       padding: 0;
-      height: 100%;
-      overflow: hidden;
+      min-height: 100%;
+      overflow-x: clip;
       background: var(--green-900);
       font-family: 'Inter Tight', sans-serif;
       color: #f4f1ea;
@@ -68,6 +77,7 @@
 
     .hero-shell {
       position: relative;
+      z-index: 20;
       width: 100%;
       height: 100vh;
       height: 100svh;
@@ -1120,6 +1130,44 @@
       transform: translateY(-1px);
     }
 
+    .about-socials {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(20, 22, 21, .14);
+    }
+
+    .about-socials-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #5a5e5c;
+      margin-bottom: 10px;
+    }
+
+    .about-socials-row {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .about-social-btn {
+      height: 44px;
+      border: 1.5px solid rgba(20, 22, 21, .14);
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: transform .2s cubic-bezier(.22, 1, .36, 1),
+        border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .about-social-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+      box-shadow: 0 8px 16px rgba(13, 15, 14, .12);
+    }
+
     .about-card .about-close {
       position: absolute;
       top: 14px;
@@ -1206,7 +1254,7 @@
       <button class="tag t1 pre" type="button" id="aboutTrigger">à propos</button>
       <button class="tag t2 pre" type="button">portfolio</button>
       <a class="tag t3 pre" href="https://github.com/KennethKpn" target="_blank" rel="noopener noreferrer">github</a>
-      <a class="tag t4 pre" href="mailto:yessekpanou86@gmail.com">contact</a>
+      <button class="tag t4 pre" type="button" id="contactNavTrigger">contact</button>
     </nav>
 
     <button class="logo" type="button" id="centerLogo">KENNETH KPN</button>
@@ -1234,18 +1282,18 @@
       <span class="hole h2" aria-hidden="true"></span>
       <span class="hole h3" aria-hidden="true"></span>
       <span class="hole h4" aria-hidden="true"></span>
-      <h2>UNYVON</h2>
+      <h2>MARSAL</h2>
       <div class="rows">
-        <div>KENNETH KPN · UNYVON</div>
-        <div>SAAS · NEXT.JS</div>
+        <div>KENNETH KPN · MARSAL</div>
+        <div>TANSTACK START · TS</div>
         <div>2026</div>
       </div>
     </article>
 
     <div class="desc" aria-live="polite">
-      <div class="k">01 · UNYVON</div>
-      <p>— plateforme SaaS de gestion opérationnelle conçue avec Next.js, React et TypeScript.</p>
-      <div class="num">01 / 03</div>
+      <div class="k">01 · MARSAL</div>
+      <p>— sécurité électronique &amp; domotique au Bénin : carrousel 3D, catalogue 28 produits et demande de devis.</p>
+      <div class="num">01 / 04</div>
     </div>
 
     <button class="nav-case prev" type="button" aria-label="Previous case">
@@ -1273,11 +1321,63 @@
         <div class="about-row"><span>SPECIALITÉ</span><b>Craft &amp; Code</b></div>
         <div class="about-row"><span>STACK</span><b>Next.js · React · TypeScript</b></div>
         <div class="about-row"><span>GITHUB</span><b>@KennethKpn</b></div>
-        <div class="about-row"><span>EMAIL</span><b>yessekpanou86@gmail.com</b></div>
+        <div class="about-row"><span>EMAIL</span><b>kpanoukenneth125@gmail.com</b></div>
       </div>
       <div class="about-actions">
         <a class="about-link" href="https://github.com/KennethKpn" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="about-link" href="mailto:yessekpanou86@gmail.com">Contacter</a>
+        <a class="about-link" href="mailto:kpanoukenneth125@gmail.com">Écrire par email</a>
+      </div>
+      <div class="about-socials" aria-label="Réseaux sociaux et messagerie directe">
+        <div class="about-socials-title">RÉSEAUX &amp; MESSAGERIE DIRECTE</div>
+        <div class="about-socials-row">
+          <a class="about-social-btn" href="https://www.instagram.com/kpnkenneth.studio/" target="_blank" rel="noopener noreferrer" title="Instagram — @kpnkenneth.studio" aria-label="Instagram @kpnkenneth.studio">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="hero-ig-grad" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FD5949" />
+                  <stop offset="45%" stop-color="#D6249F" />
+                  <stop offset="100%" stop-color="#285AEB" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="24" height="24" rx="6" fill="url(#hero-ig-grad)" />
+              <rect x="4.25" y="4.25" width="15.5" height="15.5" rx="4.3" stroke="#FFFFFF" stroke-width="1.75" />
+              <circle cx="12" cy="12" r="3.7" stroke="#FFFFFF" stroke-width="1.75" />
+              <circle cx="16.65" cy="7.35" r="1.15" fill="#FFFFFF" />
+            </svg>
+          </a>
+          <a class="about-social-btn" href="https://www.linkedin.com/in/kenneth-kpanou-2a216a352/" target="_blank" rel="noopener noreferrer" title="LinkedIn — Kenneth Kpanou" aria-label="LinkedIn Kenneth Kpanou">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#0A66C2" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+            </svg>
+          </a>
+          <a class="about-social-btn" href="https://wa.me/22958593692?s=p" target="_blank" rel="noopener noreferrer" title="WhatsApp — +229 58 59 36 92" aria-label="WhatsApp +229 58 59 36 92">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#25D366" />
+              <path fill="#FFFFFF" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893A11.821 11.821 0 0020.464 3.488z" />
+            </svg>
+          </a>
+          <a class="about-social-btn" href="https://t.me/+2290153594279" target="_blank" rel="noopener noreferrer" title="Telegram — +229 01 53 59 42 79" aria-label="Telegram +229 01 53 59 42 79">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#26A5E4" />
+              <path fill="#FFFFFF" d="M17.31 7.362c.134-.055.284-.02.387.078.082.078.122.192.104.307l-1.978 9.332c-.048.228-.216.405-.44.455-.166.038-.342-.004-.477-.11l-3.09-2.297-1.682 1.612c-.122.116-.293.163-.456.122-.163-.04-.295-.16-.347-.32l-.885-2.85-2.99-.942c-.232-.073-.384-.294-.372-.538.012-.243.186-.45.425-.507l10.896-4.371zm-8.087 6.327l.582 1.976.197-1.716 5.662-5.118-6.441 4.858z" />
+            </svg>
+          </a>
+          <a class="about-social-btn" href="https://github.com/KennethKpn" target="_blank" rel="noopener noreferrer" title="GitHub — @KennethKpn" aria-label="GitHub @KennethKpn">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#181717" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+            </svg>
+          </a>
+          <a class="about-social-btn" href="mailto:kpanoukenneth125@gmail.com" title="Gmail — kpanoukenneth125@gmail.com" aria-label="Email kpanoukenneth125@gmail.com">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="0" y="2" width="24" height="20" rx="4" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+              <path fill="#4285F4" d="M3 18.5h3.2v-7.7L2.5 8v8.9c0 .9.7 1.6 1.5 1.6z" />
+              <path fill="#34A853" d="M17.8 18.5H21c.8 0 1.5-.7 1.5-1.6V8l-3.7 2.8v7.7z" />
+              <path fill="#FBBC05" d="M17.8 10.8V5.9l3.7-2.8c.6.4 1 1 1 1.8V8l-4.7 2.8z" />
+              <path fill="#EA4335" fill-rule="evenodd" d="M6.2 10.8V5.9L12 10.3l5.8-4.4v4.9L12 15.2l-5.8-4.4z" />
+              <path fill="#C5221F" d="M2.5 4.9c0-.8.4-1.4 1-1.8l2.7 2.8v4.9L2.5 8V4.9z" />
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -1295,7 +1395,7 @@
         DISPLAY_NAME: 'KPANOU Kenneth',
         PROFESSIONAL_ROLE: 'Full-Stack Dev & UI/UX',
         SIGNATURE: 'Craft & Code',
-        EMAIL: 'yessekpanou86@gmail.com',
+        EMAIL: 'kpanoukenneth125@gmail.com',
         SOCIAL_HANDLE: '@KennethKpn',
         YEAR: '2026'
       };
@@ -1318,24 +1418,31 @@
 
         cases: [
           {
-            video: R2 + 'designs/helion-dispatch-landing.mp4',
-            title: 'UNYVON',
-            rows: ['KENNETH KPN · UNYVON', 'SAAS · NEXT.JS', '2026'],
-            key: '01 · UNYVON',
-            text: '\u2014 plateforme SaaS de gestion opérationnelle conçue avec Next.js, React et TypeScript.'
+            video: '/assets/aistudio/20261207-1910-18.4062797_fafb3151.mp4',
+            title: 'MARSAL',
+            rows: ['KENNETH KPN · MARSAL', 'TANSTACK START · TS', '2026'],
+            key: '01 · MARSAL',
+            text: '\u2014 sécurité électronique & domotique au Bénin : carrousel 3D, catalogue 28 produits et demande de devis.'
           },
           {
-            video: R2 + 'designs/ink-reveal-hover.mp4',
+            video: '/assets/aistudio/20261207-1839-18.5601670_735f098d.mp4',
+            title: 'ORCADECO',
+            rows: ['KENNETH KPN · ORCADECO', 'HTML · CSS · CATALOGUE', '2026'],
+            key: '02 · ORCADECO',
+            text: '\u2014 site vitrine & catalogue d\u2019ameublement et décoration intérieure au Bénin : filtres avancés et prise de RDV showroom.'
+          },
+          {
+            video: '/assets/aistudio/20261207-1516-48.7592115_1927922d.mp4',
             title: 'DEVCONNECT',
             rows: ['KENNETH KPN · DEVCONNECT', 'REACT · SUPABASE', '2026'],
-            key: '02 · DEVCONNECT',
-            text: '\u2014 réseau développeurs typé en TypeScript strict avec Supabase RLS et emails Brevo.'
+            key: '03 · DEVCONNECT',
+            text: '\u2014 communauté des développeurs d\u2019Afrique de l\u2019Ouest : discussions, projets présentés et espace membre.'
           },
           {
             video: R2 + 'designs/roadster-3d-car-landing.mp4',
             title: 'ICONLABS',
             rows: ['KENNETH KPN · ICONLABS', 'AGENCE DIGITALE', '2026'],
-            key: '03 · ICONLABS',
+            key: '04 · ICONLABS',
             text: '\u2014 vitrine de notre studio à Cotonou : design UI/UX, développement et stratégie.'
           }
         ]
@@ -1654,9 +1761,9 @@
         descNum.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(CASES.length).padStart(2, '0');
         prevBtn.classList.toggle('dim', i === 0);
         if (nextBtnLabel) {
-          nextBtnLabel.innerHTML = 'next <br>case';
+          nextBtnLabel.innerHTML = i >= CASES.length - 1 ? 'galerie <br>3D' : 'next <br>case';
         }
-        nextBtn.setAttribute('aria-label', 'Next case');
+        nextBtn.setAttribute('aria-label', i >= CASES.length - 1 ? 'Accéder à la galerie 3D' : 'Next case');
         document.body.dataset.case = String(i);
       }
 
@@ -2498,11 +2605,33 @@
         });
       }
 
+      function scrollToGallery() {
+        const galleryEl = document.getElementById('gallery-section');
+        if (galleryEl) {
+          galleryEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      function scrollToContact() {
+        const contactEl = document.getElementById('contact-section');
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      window.__PORTFOLIO_NAV__ = {
+        toGallery: scrollToGallery,
+        toContact: scrollToContact,
+        toHero: () => window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' })
+      };
+
       function goNext() {
         if (progress < 0.985) {
           autoGlideTo(1.0, 1550);
+        } else if (cur < CASES.length - 1) {
+          swapTo(cur + 1);
         } else {
-          swapTo((cur + 1) % CASES.length);
+          scrollToGallery();
         }
       }
 
@@ -2517,10 +2646,9 @@
       }
 
       // Click handlers
-      tags[1].addEventListener('click', () => {
-        if (progress < 0.985) autoGlideTo(1.0, 1550);
-        else swapTo((cur + 1) % CASES.length);
-      });
+      tags[1].addEventListener('click', scrollToGallery);
+      const contactNavTrigger = document.getElementById('contactNavTrigger');
+      if (contactNavTrigger) contactNavTrigger.addEventListener('click', scrollToContact);
 
       logo.addEventListener('click', () => {
         if (progress > 0.01) {
@@ -2531,24 +2659,36 @@
       nextBtn.addEventListener('click', goNext);
       screenHit.addEventListener('click', goNext);
 
-      // Smooth wheel scrub for Hero dive & Case 1..3
+      // Smooth wheel scrub for Hero dive & Case 1..3; hands off smoothly to #gallery-section
       let wheelCaseLock = 0;
       window.addEventListener('wheel', e => {
-        e.preventDefault();
+        if (window.scrollY > 12) return;
         if (aboutBackdrop && aboutBackdrop.classList.contains('open')) return;
-        if (busy) return;
         const dy = e.deltaY;
         if (Math.abs(dy) < 2) return;
+
+        if (progress <= 0.002 && cur === 0 && dy < 0) return;
 
         const now = performance.now();
         if (targetProgress >= 0.985 && progress >= 0.985) {
           if (dy > 16) {
-            if (cur < CASES.length - 1 && now >= wheelCaseLock) {
+            if (cur < CASES.length - 1) {
+              e.preventDefault();
+              if (!busy && now >= wheelCaseLock) {
+                wheelCaseLock = now + 700;
+                swapTo(cur + 1);
+              }
+              return;
+            }
+            if (!busy && now >= wheelCaseLock) {
               wheelCaseLock = now + 700;
-              swapTo(cur + 1);
+              scrollToGallery();
             }
             return;
           }
+
+          e.preventDefault();
+          if (busy) return;
           if (dy < -16) {
             if (cur > 0) {
               if (now >= wheelCaseLock) {
@@ -2565,6 +2705,8 @@
           return;
         }
 
+        e.preventDefault();
+        if (busy) return;
         glideAnim = null;
         targetProgress = clamp01(targetProgress + dy * 0.0011);
         scheduleTick();
@@ -2631,7 +2773,7 @@
         }
       }, { passive: true });
 
-      // Keyboard navigation + About modal Escape support
+      // Keyboard navigation + About modal Escape support (only active when at Hero 1)
       window.addEventListener('keydown', e => {
         if (aboutBackdrop && aboutBackdrop.classList.contains('open')) {
           if (e.key === 'Escape') {
@@ -2640,6 +2782,7 @@
           }
           return;
         }
+        if (window.scrollY > 12) return;
         if (busy) return;
         const activeTag = document.activeElement && document.activeElement.tagName;
         if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
