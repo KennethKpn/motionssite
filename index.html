@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>KENNETH KPN — Craft &amp; Code · Portfolio</title>
-  <meta name="description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, atelier interactif et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
+  <meta name="description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, hélice 3D, formation, compétences et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
   <meta property="og:title" content="KENNETH KPN — Craft &amp; Code · Portfolio" />
-  <meta property="og:description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, atelier interactif et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
+  <meta property="og:description" content="Portfolio interactif de Kenneth KPANOU : plongée 3D studio, hélice 3D, formation, compétences et réalisations produits (Marsal Technologies, OrcaDeco, DevConnect)." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>document.documentElement.classList.add('js');</script>
   <style>
     @font-face {
@@ -2605,10 +2605,17 @@
         });
       }
 
-      function scrollToGallery() {
-        const galleryEl = document.getElementById('gallery-section');
-        if (galleryEl) {
-          galleryEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+      function scrollToHelix() {
+        const helixEl = document.getElementById('helix-section') || document.getElementById('education-section');
+        if (helixEl) {
+          helixEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
+        }
+      }
+
+      function scrollToEducation() {
+        const eduEl = document.getElementById('education-section');
+        if (eduEl) {
+          eduEl.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
         }
       }
 
@@ -2620,7 +2627,9 @@
       }
 
       window.__PORTFOLIO_NAV__ = {
-        toGallery: scrollToGallery,
+        toHelix: scrollToHelix,
+        toEducation: scrollToEducation,
+        toGallery: scrollToHelix,
         toContact: scrollToContact,
         toHero: () => window.scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' })
       };
@@ -2631,7 +2640,7 @@
         } else if (cur < CASES.length - 1) {
           swapTo(cur + 1);
         } else {
-          scrollToGallery();
+          scrollToHelix();
         }
       }
 
@@ -2646,7 +2655,7 @@
       }
 
       // Click handlers
-      tags[1].addEventListener('click', scrollToGallery);
+      tags[1].addEventListener('click', scrollToHelix);
       const contactNavTrigger = document.getElementById('contactNavTrigger');
       if (contactNavTrigger) contactNavTrigger.addEventListener('click', scrollToContact);
 
@@ -2659,7 +2668,7 @@
       nextBtn.addEventListener('click', goNext);
       screenHit.addEventListener('click', goNext);
 
-      // Smooth wheel scrub for Hero dive & Case 1..3; hands off smoothly to #gallery-section
+      // Smooth wheel scrub for Hero dive & Case 1..3; hands off smoothly to #helix-section
       let wheelCaseLock = 0;
       window.addEventListener('wheel', e => {
         if (window.scrollY > 12) return;
@@ -2682,7 +2691,7 @@
             }
             if (!busy && now >= wheelCaseLock) {
               wheelCaseLock = now + 700;
-              scrollToGallery();
+              scrollToHelix();
             }
             return;
           }
