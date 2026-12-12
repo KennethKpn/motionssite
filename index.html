@@ -98,6 +98,12 @@
       background: linear-gradient(180deg, #0c3523 0%, #14503a 45%, #9fd8bf 100%);
     }
 
+    @media (max-width: 820px) {
+      /* Vertical gestures inside the cinematic stage are controlled by its own
+         timeline; horizontal gestures remain available for directional swipes. */
+      .hero-shell .stage { touch-action: pan-x; }
+    }
+
     .frame {
       position: absolute;
       left: 0;
@@ -1640,8 +1646,12 @@
       mBadgeClone.classList.remove('pre');
       mBadge.appendChild(mBadgeClone);
 
-      // Case preview videos
-      const vidErrors = CASES.map(() => false);
+      // Case preview videos. Playback requests are tokenized so late events from
+      // an old project can never overwrite the state of the project now on screen.
+      const videoFailures = CASES.map(() => null);
+      let requestedVideoIndex = -1;
+      let videoPlayToken = 0;
+
       const vids = CASES.map((c, idx) => {
         const v = document.createElement('video');
         v.src = c.video;
@@ -1651,25 +1661,87 @@
         v.preload = 'none';
         v.setAttribute('aria-hidden', 'true');
         v.addEventListener('error', () => {
-          vidErrors[idx] = true;
+          videoFailures[idx] = 'unavailable';
           if (mode === 'case' && cur === idx) updateScreenStatus(idx);
         });
         v.addEventListener('loadeddata', () => {
-          vidErrors[idx] = false;
-          if (mode === 'case' && cur === idx) updateScreenStatus(idx);
+          videoFailures[idx] = null;
+          if (mode === 'case' && cur === idx) {
+            updateScreenStatus(idx);
+            if (requestedVideoIndex === idx) {
+              startVideoPlayback(idx, videoPlayToken);
+            }
+          }
         });
         screen.insertBefore(v, screenStatus);
         return v;
       });
 
       function updateScreenStatus(i) {
-        if (vidErrors[i]) {
-          screenStatusTitle.textContent = CASES[i].title;
-          screenStatusMsg.textContent = 'Provisional demo video could not load from the external R2 source (HTTP 401 Unauthorized). Replace the video URL in PORTFOLIO_CONFIG.cases with an accessible project-owned MP4.';
-          screenStatusCode.textContent = 'PROVISIONAL DEMO // VIDEO UNAVAILABLE';
-          screenStatus.classList.add('show');
-        } else {
+        const failure = videoFailures[i];
+        if (!failure) {
           screenStatus.classList.remove('show');
+          return;
+        }
+
+        screenStatusTitle.textContent = CASES[i].title;
+        if (failure === 'loading') {
+          screenStatusMsg.textContent = 'Chargement de la démonstration… Vous pouvez déjà passer au projet suivant.';
+          screenStatusCode.textContent = 'CHARGEMENT DE LA VIDÉO';
+        } else if (failure === 'blocked') {
+          screenStatusMsg.textContent = 'Le navigateur n’a pas autorisé le démarrage de cette vidéo. Vous pouvez poursuivre la visite avec les commandes de navigation.';
+          screenStatusCode.textContent = 'LECTURE NON AUTORISÉE';
+        } else if (failure === 'playback') {
+          screenStatusMsg.textContent = 'La lecture de cette vidéo a échoué. Vous pouvez poursuivre la visite avec les commandes de navigation.';
+          screenStatusCode.textContent = 'ÉCHEC DE LECTURE';
+        } else {
+          screenStatusMsg.textContent = 'La vidéo de démonstration de ce projet n’est pas disponible pour le moment. Vous pouvez continuer avec le projet suivant.';
+          screenStatusCode.textContent = 'MÉDIA INDISPONIBLE';
+        }
+        screenStatus.classList.add('show');
+      }
+
+      function startVideoPlayback(i, token) {
+        const v = vids[i];
+        if (
+          !v ||
+          token !== videoPlayToken ||
+          requestedVideoIndex !== i ||
+          mode !== 'case' ||
+          cur !== i
+        ) return;
+
+        let playRequest;
+        try {
+          playRequest = v.play();
+        } catch (_) {
+          videoFailures[i] = 'blocked';
+          updateScreenStatus(i);
+          return;
+        }
+
+        if (playRequest && typeof playRequest.then === 'function') {
+          playRequest.then(() => {
+            if (
+              token !== videoPlayToken ||
+              requestedVideoIndex !== i ||
+              mode !== 'case' ||
+              cur !== i
+            ) return;
+            videoFailures[i] = null;
+            updateScreenStatus(i);
+          }).catch(error => {
+            if (
+              token !== videoPlayToken ||
+              requestedVideoIndex !== i ||
+              mode !== 'case' ||
+              cur !== i
+            ) return;
+            videoFailures[i] = error && error.name === 'NotAllowedError'
+              ? 'blocked'
+              : 'playback';
+            updateScreenStatus(i);
+          });
         }
       }
 
@@ -1686,6 +1758,29 @@
       let rafId = null;
       let glideAnim = null;
       let prevCaseActive = false;
+      let lastProgressFrameTime = null;
+      let wheelCaseLock = 0;
+      let wheelCaseAccumulator = 0;
+      let wheelCaseDirection = 0;
+      let touchStartedInCase = false;
+
+      const PROGRESS_SMOOTHING_MS = 62;
+      const WHEEL_PROGRESS_PER_PIXEL = 0.0011;
+      const WHEEL_CASE_THRESHOLD_PX = 56;
+
+      function resetWheelCaseAccumulator() {
+        wheelCaseAccumulator = 0;
+        wheelCaseDirection = 0;
+      }
+
+      function normalizeWheelDelta(event) {
+        const scale = event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? window.innerHeight
+            : 1;
+        return event.deltaY * scale;
+      }
 
       function pose(m) {
         const W = window.innerWidth;
@@ -1811,10 +1906,18 @@
       }
 
       function cancelIntroHeroAnims() {
-        if (!introAnims.length) return;
-        introAnims.forEach(a => a.cancel());
+        // An interrupted intro is a completed state, not a half-applied animation.
+        // Remove the pre-animation state immediately so scroll choreography owns
+        // every visible property from this point onward.
+        const pending = introAnims;
         introAnims = [];
-        [wm, mWm, scriptEl, mScript, badge, mBadge, hint, ...tags].forEach(el => el.classList.remove('pre'));
+        introEntered = true;
+        pending.forEach(a => {
+          try { a.cancel(); } catch (_) {}
+        });
+        [wm, mWm, scriptEl, mScript, badge, mBadge, hint, ...tags].forEach(el => {
+          el.classList.remove('pre');
+        });
       }
 
       // =====================================================================
@@ -2194,6 +2297,7 @@
 
       function onEnterCaseState() {
         mode = 'case';
+        resetWheelCaseAccumulator();
         document.body.classList.add('is-case');
         document.body.dataset.mode = 'case';
         screenHit.style.display = 'block';
@@ -2216,6 +2320,9 @@
 
       function onLeaveCaseState() {
         mode = 'hero';
+        resetWheelCaseAccumulator();
+        requestedVideoIndex = -1;
+        videoPlayToken += 1;
         document.body.classList.remove('is-case');
         document.body.dataset.mode = 'hero';
         screenHit.style.display = 'none';
@@ -2354,11 +2461,16 @@
         rafId = requestAnimationFrame(tickProgress);
       }
 
-      function tickProgress() {
+      function tickProgress(timestamp) {
         rafId = null;
 
+        const now = Number.isFinite(timestamp) ? timestamp : performance.now();
+        const frameDeltaMs = lastProgressFrameTime === null
+          ? (1000 / 60)
+          : Math.min(64, Math.max(0, now - lastProgressFrameTime));
+        lastProgressFrameTime = now;
+
         if (glideAnim) {
-          const now = performance.now();
           const t = Math.min(1, (now - glideAnim.start) / Math.max(1, glideAnim.duration));
           const eased = easeInOutCubic(t);
           const p = lerp(glideAnim.from, glideAnim.to, eased);
@@ -2368,6 +2480,7 @@
             scheduleTick();
           } else {
             glideAnim = null;
+            lastProgressFrameTime = null;
             renderAtProgress(targetProgress);
           }
           return;
@@ -2375,17 +2488,22 @@
 
         const diff = targetProgress - progress;
         if (Math.abs(diff) < 0.0004) {
+          lastProgressFrameTime = null;
           renderAtProgress(targetProgress);
           return;
         }
 
-        const nextP = clamp01(progress + diff * 0.24);
+        // Exponential smoothing is time-based: the same scroll gesture feels
+        // consistent at 30, 60, 120 or 144 Hz, with long frame gaps capped.
+        const smoothing = 1 - Math.exp(-frameDeltaMs / PROGRESS_SMOOTHING_MS);
+        const nextP = clamp01(progress + diff * smoothing);
         renderAtProgress(nextP);
         scheduleTick();
       }
 
       function autoGlideTo(goal, durationMs) {
         cancelIntroHeroAnims();
+        lastProgressFrameTime = null;
         const dist = Math.abs(goal - progress);
         if (RM || dist < 0.001) {
           glideAnim = null;
@@ -2468,15 +2586,32 @@
       }
 
       function playOnly(i) {
+        requestedVideoIndex = i;
+        const token = ++videoPlayToken;
+
         vids.forEach((v, idx) => {
           if (idx !== i) v.pause();
         });
+
         const v = vids[i];
-        updateScreenStatus(i);
+        if (!v) return;
+
+        v.pause();
         try {
           v.currentTime = 0;
         } catch (_) {}
-        v.play().catch(() => {});
+
+        // Do not call play() before a frame is decoded. The loadeddata handler
+        // will resume the exact current request if loading finishes later.
+        if (v.readyState >= 2) {
+          videoFailures[i] = null;
+          updateScreenStatus(i);
+          startVideoPlayback(i, token);
+        } else {
+          if (!videoFailures[i]) videoFailures[i] = 'loading';
+          updateScreenStatus(i);
+          preloadCase(i);
+        }
       }
 
       function preloadCase(i) {
@@ -2546,6 +2681,9 @@
 
         const old = cur;
         cur = n;
+        requestedVideoIndex = -1;
+        videoPlayToken += 1;
+        resetWheelCaseAccumulator();
 
         caseOut();
         clearAnims([vids[old]]);
@@ -2668,60 +2806,68 @@
       nextBtn.addEventListener('click', goNext);
       screenHit.addEventListener('click', goNext);
 
-      // Smooth wheel scrub for Hero dive & Case 1..3; hands off smoothly to #helix-section
-      let wheelCaseLock = 0;
+      // Wheel and touch gestures stay owned by the hero while its story is active.
+      // Small trackpad deltas are accumulated before changing project, rather than
+      // being swallowed by a hard per-event threshold.
       window.addEventListener('wheel', e => {
         if (window.scrollY > 12) return;
         if (aboutBackdrop && aboutBackdrop.classList.contains('open')) return;
-        const dy = e.deltaY;
-        if (Math.abs(dy) < 2) return;
 
+        const dy = normalizeWheelDelta(e);
+        if (Math.abs(dy) < 0.5) return;
         if (progress <= 0.002 && cur === 0 && dy < 0) return;
 
         const now = performance.now();
         if (targetProgress >= 0.985 && progress >= 0.985) {
-          if (dy > 16) {
-            if (cur < CASES.length - 1) {
-              e.preventDefault();
-              if (!busy && now >= wheelCaseLock) {
-                wheelCaseLock = now + 700;
-                swapTo(cur + 1);
-              }
-              return;
-            }
-            if (!busy && now >= wheelCaseLock) {
-              wheelCaseLock = now + 700;
-              scrollToHelix();
-            }
+          e.preventDefault();
+          if (busy) {
+            resetWheelCaseAccumulator();
             return;
           }
 
-          e.preventDefault();
-          if (busy) return;
-          if (dy < -16) {
-            if (cur > 0) {
-              if (now >= wheelCaseLock) {
-                wheelCaseLock = now + 700;
-                swapTo(cur - 1);
-              }
-              return;
-            }
+          // On the first case, upward scrolling rewinds the dive itself.
+          if (dy < 0 && cur === 0) {
+            resetWheelCaseAccumulator();
             glideAnim = null;
-            targetProgress = clamp01(progress + dy * 0.0011);
+            targetProgress = clamp01(targetProgress + dy * WHEEL_PROGRESS_PER_PIXEL);
             scheduleTick();
             return;
+          }
+
+          const direction = dy > 0 ? 1 : -1;
+          if (direction !== wheelCaseDirection) {
+            wheelCaseAccumulator = 0;
+            wheelCaseDirection = direction;
+          }
+          wheelCaseAccumulator += Math.abs(dy);
+          if (wheelCaseAccumulator < WHEEL_CASE_THRESHOLD_PX) return;
+
+          resetWheelCaseAccumulator();
+          if (now < wheelCaseLock) return;
+          wheelCaseLock = now + 700;
+
+          if (direction > 0) {
+            if (cur < CASES.length - 1) {
+              swapTo(cur + 1);
+            } else {
+              scrollToHelix();
+            }
+          } else if (cur > 0) {
+            swapTo(cur - 1);
           }
           return;
         }
 
         e.preventDefault();
+        resetWheelCaseAccumulator();
         if (busy) return;
         glideAnim = null;
-        targetProgress = clamp01(targetProgress + dy * 0.0011);
+        targetProgress = clamp01(targetProgress + dy * WHEEL_PROGRESS_PER_PIXEL);
         scheduleTick();
       }, { passive: false });
 
-      // Continuous touch scrubbing + directional case swipe inside Hero 1 (only when at top)
+      // Continuous touch scrubbing. The browser must not also scroll the document
+      // while this custom progress controller is consuming the same gesture.
       let tx = 0;
       let ty = 0;
       let lastTy = 0;
@@ -2729,39 +2875,53 @@
       let touchScrubbed = false;
 
       window.addEventListener('touchstart', e => {
+        touchStartedInCase = false;
         if (window.scrollY > 12 || e.touches.length !== 1) return;
         tx = e.touches[0].clientX;
         ty = e.touches[0].clientY;
         lastTy = ty;
         touchStartProgress = targetProgress;
         touchScrubbed = false;
+        touchStartedInCase = mode === 'case' && progress >= 0.985;
       }, { passive: true });
 
       window.addEventListener('touchmove', e => {
-        if (window.scrollY > 12 || busy || e.touches.length !== 1) return;
-        if (touchStartProgress >= 0.985 && cur > 0) return;
+        if (window.scrollY > 12 || e.touches.length !== 1) return;
 
         const curY = e.touches[0].clientY;
         const curX = e.touches[0].clientX;
+
+        // Once a case is fully open, the swipe is a discrete previous/next action.
+        if (touchStartedInCase) {
+          if (Math.abs(curY - ty) >= 8 || Math.abs(curX - tx) >= 8) {
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (busy) return;
         if (!touchScrubbed && Math.abs(curY - ty) < 8) return;
         if (Math.abs(curY - ty) >= Math.abs(curX - tx)) {
           touchScrubbed = true;
           const stepDy = lastTy - curY;
           lastTy = curY;
-          if (!(touchStartProgress >= 0.985 && stepDy > 0)) {
-            glideAnim = null;
-            targetProgress = clamp01(targetProgress + stepDy * 0.0022);
-            scheduleTick();
-          }
+          glideAnim = null;
+          targetProgress = clamp01(targetProgress + stepDy * 0.0022);
+          scheduleTick();
+          e.preventDefault();
         }
-      }, { passive: true });
+      }, { passive: false });
 
       window.addEventListener('touchend', e => {
-        if (window.scrollY > 12 || busy || e.changedTouches.length !== 1) return;
+        if (window.scrollY > 12 || e.changedTouches.length !== 1) {
+          touchStartedInCase = false;
+          return;
+        }
         const dx = e.changedTouches[0].clientX - tx;
         const dy = e.changedTouches[0].clientY - ty;
 
-        if (touchStartProgress >= 0.985 && progress >= 0.985) {
+        if (touchStartedInCase) {
+          touchStartedInCase = false;
           if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
           if (Math.abs(dy) >= Math.abs(dx)) {
             if (dy < -40) goNext();
