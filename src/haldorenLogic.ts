@@ -141,6 +141,37 @@ export function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+/** Convert browser wheel deltas to CSS pixels regardless of deltaMode. */
+export function normalizeWheelDelta(
+  deltaY: number,
+  deltaMode: number,
+  viewportHeight: number
+): number {
+  if (!Number.isFinite(deltaY)) return 0;
+  const scale =
+    deltaMode === 1 ? 16 : deltaMode === 2 ? Math.max(1, viewportHeight) : 1;
+  return deltaY * scale;
+}
+
+/**
+ * Frame-rate independent interpolation factor for scroll-scrubbed timelines.
+ * Cap elapsed time so returning from a background tab does not jump the scene.
+ */
+export function computeProgressSmoothingFactor(
+  deltaMs: number,
+  timeConstantMs = 62
+): number {
+  const elapsed = Math.min(
+    64,
+    Math.max(0, Number.isFinite(deltaMs) ? deltaMs : 0)
+  );
+  const timeConstant = Math.max(
+    1,
+    Number.isFinite(timeConstantMs) ? timeConstantMs : 62
+  );
+  return 1 - Math.exp(-elapsed / timeConstant);
+}
+
 export interface DiveChoreography {
   progress: number;
   uiOut: number;
