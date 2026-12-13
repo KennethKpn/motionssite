@@ -237,8 +237,8 @@ export function StudioContactSection({
                 </div>
               </div>
               <p className="sc-ct-note">
-                Écrivez directement votre lettre ci-contre : elle se plie en
-                avion de papier et s&apos;envole vers ma boîte de réception.
+                Rédigez votre message ici : il ouvrira un brouillon dans votre
+                messagerie. Vérifiez-le, puis cliquez sur Envoyer.
               </p>
             </div>
 
