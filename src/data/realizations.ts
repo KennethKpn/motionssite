@@ -22,8 +22,8 @@ export interface Realization {
   stackLabel: string;
   summary: string;
   description: string;
-  metricValue: string;
-  metricLabel: string;
+  focusTag: string;
+  focusLabel: string;
   videoUrl?: string;
   repoUrl: string;
   liveLabel: string;
@@ -45,13 +45,13 @@ export const REALIZATIONS: Realization[] = [
     year: '2026',
     stackLabel: 'TANSTACK START · TS',
     summary:
-      'Sécurité électronique et domotique pour maisons, entreprises et hôtels au Bénin : carrousel 3D, catalogue 28 produits et devis en ligne.',
+      'Sécurité électronique et domotique pour maisons, entreprises et hôtels au Bénin : carrousel 3D, catalogue produits et devis en ligne.',
     description:
-      'Refonte complète de Marsal Smart Technologies & Conseil à Cotonou (marsal-refont.vercel.app). Mise en avant des équipements par carrousel 3D interactif, catalogue filtrable de 28 références (serrures intelligentes, vidéosurveillance CCTV, interphones vidéo, contrôle d’accès, domotique, solaire), bilingue FR/EN et tiroir « Mon devis » pour sélection et envoi direct.',
-    metricValue: '28',
-    metricLabel: 'Équipements sécurité & domotique',
+      'Refonte complète de Marsal Smart Technologies & Conseil à Cotonou (marsal-refont.vercel.app). Mise en avant des équipements par carrousel 3D interactif, catalogue filtrable de références (serrures intelligentes, vidéosurveillance CCTV, interphones vidéo, contrôle d’accès, domotique, solaire), bilingue FR/EN et tiroir « Mon devis » pour sélection et envoi direct.',
+    focusTag: 'Catalogue',
+    focusLabel: 'Sélection produit & parcours de devis',
     videoUrl: '/assets/aistudio/20261207-1910-18.4062797_fafb3151.mp4',
-    repoUrl: 'https://github.com/KennethKpn/marsal-refont',
+    repoUrl: '',
     liveLabel: 'Explorer Marsal Technologies',
     palette: {
       paper: '#FBFAF6',
@@ -62,7 +62,7 @@ export const REALIZATIONS: Realization[] = [
     },
     focusOptions: ['Carrousel 3D Produits', 'Tiroir Mon Devis', 'SSR TanStack Start'],
     scopeOptions: ['Serrures & Biométrie', 'CCTV & Contrôle d’Accès', 'Domotique & Solaire'],
-    deliveryOptions: ['TanStack Start SSR', 'Catalogue 28 Produits', 'Interface FR / EN'],
+    deliveryOptions: ['TanStack Start SSR', 'Catalogue Produits', 'Interface FR / EN'],
     accordions: [
       {
         title: 'Architecture & Stack',
@@ -94,8 +94,8 @@ export const REALIZATIONS: Realization[] = [
       'L’excellence du mobilier et de la décoration d’intérieur au Bénin : catalogue multi-critères, luminaires et rendez-vous showroom.',
     description:
       'Plateforme vitrine et catalogue conçue pour Orca Deco Bénin (« Tout pour la maison »). Navigation multi-pages entre salon, luminaires et accessoires, filtrage précis par catégorie, matériau (velours, cuir, marbre, bois massif, laiton), finition et fourchette de prix, avec demande de devis et prise de rendez-vous showroom.',
-    metricValue: '350+',
-    metricLabel: 'Pièces & mobilier en catalogue',
+    focusTag: 'Catalogue',
+    focusLabel: 'Filtres mobilier, matériaux & prix',
     videoUrl: '/assets/aistudio/20261207-1839-18.5601670_735f098d.mp4',
     repoUrl: 'https://github.com/KennethKpn/ORCA-DECO',
     liveLabel: 'Visiter Orca Deco',
@@ -140,10 +140,10 @@ export const REALIZATIONS: Realization[] = [
       'La communauté des développeurs d’Afrique de l’Ouest : entraide technique, projets présentés et espace membre.',
     description:
       'Plateforme communautaire complète pensée pour rendre la progression des développeurs visible. Connexion par lien sécurisé (Brevo), discussions classées par domaines, mise en avant de projets et interface claire ou sombre adaptée du bureau au mobile.',
-    metricValue: 'TS Strict',
-    metricLabel: 'Supabase RLS + Auth Magic Link',
+    focusTag: 'RLS',
+    focusLabel: 'Authentification & accès par rôle',
     videoUrl: '/assets/aistudio/20261207-1516-48.7592115_1927922d.mp4',
-    repoUrl: 'https://github.com/KennethKpn',
+    repoUrl: '',
     liveLabel: 'Explorer DevConnect',
     palette: {
       paper: '#F8FAFC',
@@ -186,8 +186,8 @@ export const REALIZATIONS: Realization[] = [
       'Identité numérique et vitrine interactive de notre studio à Cotonou : stratégie produit, design UI/UX et ingénierie web.',
     description:
       'Vitrine studio alliant mise en scène 3D légère, typographie éditoriale assumée et études de cas immersives destinées aux fondateurs et marques ambitieuses d’Afrique de l’Ouest et d’Europe.',
-    metricValue: '60 FPS',
-    metricLabel: 'Animations GPU natives WAAPI',
+    focusTag: 'WAAPI',
+    focusLabel: 'Animations web & mise en scène 3D',
     repoUrl: 'https://github.com/KennethKpn/Iconlabs',
     liveLabel: 'Découvrir IconLabs',
     palette: {
@@ -204,7 +204,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Architecture & Stack',
         content:
-          'SPA React / Vite propulsée par Web Animations API et shaders légers, optimisée pour charger sous la barre de 1,2 seconde même sur connexion 4G mobile.',
+          'SPA React / Vite propulsée par Web Animations API et shaders légers, avec une mise en scène animée autour des projets du studio.',
       },
       {
         title: 'Défis & Solutions',
@@ -214,7 +214,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Livrables & Impact',
         content:
-          'Positionnement studio affirmé et multiplication des demandes de conception produit sur mesure.',
+          'Positionnement studio affirmé et études de cas présentant les offres de conception produit.',
       },
     ],
   },
@@ -231,9 +231,9 @@ export const REALIZATIONS: Realization[] = [
       'Passerelle unifiée MTN MoMo, Moov Money et cartes bancaires avec webhooks idempotents pour e-commerçants.',
     description:
       'Infrastructure d’encaissement fiable offrant un SDK TypeScript léger, une réconciliation automatique des transactions et un journal d’événements webhooks vérifiables par signature HMAC.',
-    metricValue: '99.94%',
-    metricLabel: 'Fiabilité webhooks réconciliés',
-    repoUrl: 'https://github.com/KennethKpn',
+    focusTag: 'HMAC',
+    focusLabel: 'Signature & idempotence des webhooks',
+    repoUrl: '',
     liveLabel: 'Inspecter PayFlow',
     palette: {
       paper: '#F3F6FA',
@@ -259,7 +259,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Livrables & Impact',
         content:
-          'Documentation OpenAPI interactive, tableau de bord marchand et zéro double facturation constatée en phase pilote.',
+          'Documentation OpenAPI interactive, tableau de bord marchand et journal des événements de transaction.',
       },
     ],
   },
@@ -273,12 +273,12 @@ export const REALIZATIONS: Realization[] = [
     year: '2025',
     stackLabel: 'REACT 19 · TAILWIND',
     summary:
-      'Bibliothèque de 38 primitives accessibles, tokens sémantiques et composants interactifs prêts pour la production.',
+      'Bibliothèque de primitives UI réutilisables, tokens sémantiques et composants interactifs.',
     description:
-      'Conçue pour unifier la qualité visuelle et l’ergonomie clavier à travers tous nos produits web : navigation au clavier complète, contrastes vérifiés et thèmes automatiques.',
-    metricValue: '38',
-    metricLabel: 'Composants accessibles AA/AAA',
-    repoUrl: 'https://github.com/KennethKpn',
+      'Conçue pour unifier les conventions visuelles et l’ergonomie clavier : navigation clavier, états interactifs cohérents et thèmes automatiques.',
+    focusTag: 'Tokens',
+    focusLabel: 'Primitives UI & tokens sémantiques',
+    repoUrl: '',
     liveLabel: 'Parcourir KpnUI',
     palette: {
       paper: '#FFF7E8',
@@ -288,7 +288,7 @@ export const REALIZATIONS: Realization[] = [
       surface: '#FFFDF8',
     },
     focusOptions: ['Tokens Sémantiques', 'Accessibilité Clavier', 'Zero Runtime CSS'],
-    scopeOptions: ['38 Primitives', 'Documentation', 'Tests Visuels'],
+    scopeOptions: ['Primitives UI', 'Documentation', 'Tests Visuels'],
     deliveryOptions: ['Package NPM Privé', 'Tailwind v4 Preset', 'React 19 Hooks'],
     accordions: [
       {
@@ -304,7 +304,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Livrables & Impact',
         content:
-          'Divisé par deux le temps de mise en production des nouvelles interfaces sur Marsal et DevConnect.',
+          'Unifie les conventions visuelles et les composants réutilisables entre les interfaces du studio.',
       },
     ],
   },
@@ -320,10 +320,10 @@ export const REALIZATIONS: Realization[] = [
     summary:
       'Moniteur de télémétrie haute fréquence visualisant latences API, files d’attente et alertes sans geler le navigateur.',
     description:
-      'Dashboard d’ingénierie utilisant le rendu Canvas 2D décorrélé du DOM React pour tracer plus de 10 000 points par seconde avec zoom temporel fluide.',
-    metricValue: '10k/s',
-    metricLabel: 'Événements tracés en direct',
-    repoUrl: 'https://github.com/KennethKpn',
+      'Dashboard d’ingénierie utilisant le rendu Canvas 2D, décorrélé du DOM React, pour visualiser des flux de télémétrie avec un zoom temporel fluide.',
+    focusTag: 'Canvas',
+    focusLabel: 'Visualisation de télémétrie en temps réel',
+    repoUrl: '',
     liveLabel: 'Voir PulseMetrics',
     palette: {
       paper: '#EFF8F4',
@@ -349,7 +349,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Livrables & Impact',
         content:
-          'Détection proactive des dégradations API en moins de 3 secondes.',
+          'Visualisation des tendances et des seuils d’alerte pour faciliter l’analyse des incidents API.',
       },
     ],
   },
@@ -366,9 +366,9 @@ export const REALIZATIONS: Realization[] = [
       'Supervision d’humidité des sols, irrigation ciblée et alertes météo pour exploitations agricoles connectées.',
     description:
       'Application web résiliente aux faibles débits permettant aux coopératives de suivre l’état des capteurs terrain par parcelle et d’anticiper les cycles d’arrosage.',
-    metricValue: '-28%',
-    metricLabel: 'Économie d’eau mesurée',
-    repoUrl: 'https://github.com/KennethKpn',
+    focusTag: 'MQTT',
+    focusLabel: 'Télémétrie des parcelles & irrigation',
+    repoUrl: '',
     liveLabel: 'Voir AgriTrack',
     palette: {
       paper: '#F6F9EE',
@@ -394,7 +394,7 @@ export const REALIZATIONS: Realization[] = [
       {
         title: 'Livrables & Impact',
         content:
-          'Réduction mesurée de la consommation hydrique tout en fiabilisant les relevés terrain.',
+          'Aide à ajuster l’irrigation à partir des relevés des capteurs terrain.',
       },
     ],
   },
@@ -411,9 +411,9 @@ export const REALIZATIONS: Realization[] = [
       'Espace pédagogique unifié pour cours, évaluations interactives et suivi de progression étudiant.',
     description:
       'Plateforme structurée autour de parcours modulaires, remise de travaux horodatée et corrigés commentés facilitant le mentorat technique.',
-    metricValue: '1 400+',
-    metricLabel: 'Devoirs évalués par session',
-    repoUrl: 'https://github.com/KennethKpn',
+    focusTag: 'Next.js',
+    focusLabel: 'Cours, évaluations & suivi étudiant',
+    repoUrl: '',
     liveLabel: 'Explorer EduBridge',
     palette: {
       paper: '#F8F5FC',
