@@ -339,6 +339,8 @@ export default function HelixRibbonHero({
   const footRef = React.useRef<HTMLDivElement | null>(null);
   const foldersLayerRef = React.useRef<HTMLDivElement | null>(null);
   const foldersHeadRef = React.useRef<HTMLDivElement | null>(null);
+  const modalRef = React.useRef<HTMLDivElement | null>(null);
+  const modalReturnFocusRef = React.useRef<HTMLElement | null>(null);
   const folderSlot0Ref = React.useRef<HTMLDivElement | null>(null);
   const folderSlot1Ref = React.useRef<HTMLDivElement | null>(null);
 
@@ -400,15 +402,63 @@ export default function HelixRibbonHero({
     };
   }, []);
 
-  // Close modal on Escape
+  // Keep keyboard focus inside the archive dialog and return it to the
+  // originating folder control when the dialog closes.
+  const isModalOpen = modalState !== null;
   React.useEffect(() => {
-    if (!modalState) return;
+    if (!isModalOpen) return;
+
+    const dialog = modalRef.current;
+    const selector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusableElements = () =>
+      Array.from(dialog?.querySelectorAll<HTMLElement>(selector) ?? []).filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          !element.closest('[aria-hidden="true"]')
+      );
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const first = getFocusableElements()[0];
+      (first ?? dialog)?.focus();
+    });
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalState(null);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setModalState(null);
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        e.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog?.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [modalState]);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKey);
+      const returnTarget = modalReturnFocusRef.current;
+      modalReturnFocusRef.current = null;
+      if (returnTarget?.isConnected) returnTarget.focus();
+    };
+  }, [isModalOpen]);
 
   React.useEffect(() => {
     const root = rootRef.current;
@@ -687,6 +737,13 @@ export default function HelixRibbonHero({
   const restWords = greeting.slice(firstWord.length);
 
   const openModalForId = (category: ArchiveCategory, id?: string, fallbackIdx = 0) => {
+    if (
+      !modalReturnFocusRef.current &&
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      modalReturnFocusRef.current = document.activeElement;
+    }
     const list =
       category === "realisations"
         ? realizationDetails
@@ -905,10 +962,12 @@ export default function HelixRibbonHero({
       {/* Archival Detail Preview Modal when selecting any sheet inside a folder */}
       {modalState && activeItem && (
         <div
+          ref={modalRef}
           className="hrh-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="hrh-modal-title"
+          tabIndex={-1}
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalState(null);
           }}
