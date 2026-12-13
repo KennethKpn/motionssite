@@ -105,7 +105,7 @@ function realizationToDetail(r: Realization): ArchiveDetailItem {
     summary: r.summary,
     description: r.description,
     highlights: [
-      { label: "Indicateur clé", value: `${r.metricValue} — ${r.metricLabel}` },
+      { label: "Focus technique", value: `${r.focusTag} — ${r.focusLabel}` },
       { label: "Axes majeurs", value: r.focusOptions.join(" · ") },
       { label: "Livrables", value: r.deliveryOptions.join(" · ") },
     ],
@@ -121,10 +121,10 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   {
     id: "cert-frontend-ts",
     category: "certifications",
-    categoryLabel: "CERTIFICATION · INGÉNIERIE",
+    categoryLabel: "DOMAINE TECHNIQUE · INGÉNIERIE",
     title: "TypeScript & Architecture UI",
     subtitle: "Typage strict, Design Systems & composants réutilisables",
-    meta: "FRONTEND ENGINEERING · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
       "Conception d'interfaces typées bout-en-bout, schémas de validation et bibliothèques de primitives accessibles.",
     description:
@@ -138,10 +138,10 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   {
     id: "cert-react-motion",
     category: "certifications",
-    categoryLabel: "CERTIFICATION · MOTION & RENDU",
-    title: "React Avancé & Motion 60 FPS",
+    categoryLabel: "DOMAINE TECHNIQUE · MOTION & RENDU",
+    title: "React Avancé & Motion Web",
     subtitle: "Web Animations API, Scroll-Driven Choreography & Performance",
-    meta: "PERFORMANCE WEB · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
       "Orchestration d'animations GPU fluides sans blocage du thread principal et rendu Canvas/Three.js optimisé.",
     description:
@@ -155,10 +155,10 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   {
     id: "cert-a11y-wcag",
     category: "certifications",
-    categoryLabel: "CERTIFICATION · QUALITÉ WEB",
+    categoryLabel: "DOMAINE TECHNIQUE · QUALITÉ WEB",
     title: "Accessibilité & Qualité WCAG 2.2",
     subtitle: "Sémantique HTML, navigation clavier & contrastes AA/AAA",
-    meta: "OPQUAST / A11Y · 2024",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
       "Standards d'ergonomie clavier, focus traps propres sur modales/tiroirs et lisibilité universelle.",
     description:
@@ -172,10 +172,10 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   {
     id: "cert-pg-supabase",
     category: "certifications",
-    categoryLabel: "CERTIFICATION · BACKEND & DATA",
+    categoryLabel: "DOMAINE TECHNIQUE · BACKEND & DATA",
     title: "PostgreSQL, RLS & Architectures Full-Stack",
     subtitle: "Modélisation relationnelle, sécurité par lignes & APIs Node.js",
-    meta: "DATA & SÉCURITÉ · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
       "Conception de schémas PostgreSQL/Drizzle sécurisés par Row-Level Security et webhooks idempotents.",
     description:
@@ -291,24 +291,24 @@ const FOLDER_RECIPES: {
       {
         id: "cert-pg-supabase",
         name: "PostgreSQL & RLS",
-        meta: "Data · 2025",
+        meta: "PostgreSQL",
         art: "dusk",
       },
       {
         id: "cert-a11y-wcag",
         name: "Accessibilité WCAG 2.2",
-        meta: "Opquast · 2024",
+        meta: "Accessibilité",
       },
       {
         id: "cert-react-motion",
         name: "React & Motion 60FPS",
-        meta: "WAAPI · 2025",
+        meta: "Motion Web",
         art: "glacier",
       },
       {
         id: "cert-frontend-ts",
         name: "TypeScript & UI Sys.",
-        meta: "Frontend · 2025",
+        meta: "TypeScript",
         art: "aurora",
       },
     ],
@@ -960,7 +960,7 @@ export default function HelixRibbonHero({
               </span>
             </div>
 
-            {/* Dossier 2 : Certifications */}
+            {/* Dossier 2 : Domaines techniques */}
             <div
               ref={folderSlot1Ref}
               className="hrh-folder-slot"
@@ -969,8 +969,8 @@ export default function HelixRibbonHero({
               style={{ opacity: 0 }}
             >
               <GlassFolder
-                label="Certifications"
-                meta="4 certificats"
+                label="Domaines techniques"
+                meta="4 domaines"
                 tone="dark"
                 art={FOLDER_RECIPES.certifications.art as FolderArt}
                 seed={19}
@@ -986,7 +986,7 @@ export default function HelixRibbonHero({
                 }
                 menu={[
                   {
-                    label: "Inspecter les certificats",
+                    label: "Explorer les domaines",
                     onSelect: () =>
                       openModalForId("certifications", "cert-frontend-ts"),
                   },
