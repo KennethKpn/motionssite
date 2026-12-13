@@ -571,39 +571,20 @@ function qrMatrix(text: string): boolean[][] | null {
 
 const DEFAULTS = {
   educationIntro:
-    "Basé à Cotonou, j'allie ingénierie full-stack et direction artistique interactive — avec une approche orientée architecture produit, performance et accessibilité.",
+    "Étudiant en informatique à l’ESGIS Bénin, je développe mes compétences à travers des projets web et des applications concrètes.",
   education: [
     {
-      title: "Ingénierie Full-Stack & Architecture Web",
-      place: "React · Next.js · TanStack Start · TypeScript",
-      period: "2024 — 2026",
+      title: "Études en informatique",
+      place: "ESGIS Bénin",
+      period: "En cours",
       circled: true,
-    },
-    {
-      title: "Direction Artistique & Scénographie 3D",
-      place: "Three.js · GSAP · Web Animations API",
-      period: "2024 — 2026",
-    },
-    {
-      title: "Design Systems & Accessibilité WCAG",
-      place: "Tokens sémantiques, Figma & Tailwind CSS v4",
-      period: "2023 — 2026",
-      circled: true,
-    },
-    {
-      title: "Systèmes Backend & Sécurité Applicative",
-      place: "Node.js, PostgreSQL, Supabase RLS & Webhooks",
-      period: "2022 — 2025",
     },
   ] as MgnEducation[],
   cvUrl: "https://github.com/KennethKpn",
-  cvTag: "scanner",
+  cvTag: "github",
   cvNote: "mon profil GitHub",
   languagesTitle: "Langues",
-  languages: [
-    { name: "Français", level: "natif", value: 1 },
-    { name: "Anglais", level: "C1 · pro", value: 0.86 },
-  ] as MgnLanguage[],
+  languages: [] as MgnLanguage[],
   tools: [
     {
       name: "Figma",
@@ -654,7 +635,7 @@ const DEFAULTS = {
     "Architecture d'Information",
     "Prototypage Haute Fidélité",
     "Next.js & TanStack SSR",
-    "Accessibilité WCAG AA",
+    "Pratiques d’accessibilité web",
     "Supabase RLS & PostgreSQL",
     "APIs Node.js & Webhooks",
     "Intégration Responsive",
@@ -666,7 +647,7 @@ const DEFAULTS = {
     { title: "Grid Systems", color: "#f4f1ea" },
     { title: "Inclusive Design Patterns", color: "#1a5a40" },
   ],
-  booksNote: "mes lectures de référence",
+  booksNote: "Références design & produit",
 };
 
 /* ------------------------------------------------------------------ CSS */
