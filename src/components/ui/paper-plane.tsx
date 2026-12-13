@@ -25,8 +25,10 @@ export type PaperPlaneProps = {
   /** who the letter is addressed to */
   to?: string;
   onSubmit?: (data: PaperPlaneData) => void | Promise<void>;
-  /** headline on the thank-you card */
+  /** headline on the post-submit card */
   sentTitle?: string;
+  /** Honest explanation of what happened after submission. */
+  sentMessage?: string;
   placeholder?: string;
   /** colour of the send button and stamp */
   accent?: string;
@@ -792,7 +794,8 @@ type Phase = "write" | "folding" | "sent";
 export function PaperPlane({
   to = "Kenneth",
   onSubmit,
-  sentTitle = "Votre lettre s'est envolée",
+  sentTitle = "Brouillon prêt à envoyer",
+  sentMessage = "Votre messagerie devrait s’ouvrir avec un brouillon prérempli. Vérifiez-le, puis cliquez sur Envoyer.",
   placeholder = "Écrivez votre message — un projet, une idée, un bonjour…",
   accent = "#b4462f",
   className,
@@ -825,11 +828,20 @@ export function PaperPlane({
       return;
     }
     setErr("");
+    if (!onSubmit) {
+      setErr("La prise de contact n’est pas configurée. Utilisez l’adresse e-mail affichée sur la page.");
+      return;
+    }
+    try {
+      await onSubmit(data);
+    } catch {
+      setErr("Impossible d’ouvrir votre messagerie. Réessayez ou utilisez l’adresse e-mail affichée sur la page.");
+      return;
+    }
     const card = cardRef.current;
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    Promise.resolve(onSubmit?.(data)).catch(() => {});
     if (!card || reduced) {
       setPhase("sent");
       return;
@@ -994,10 +1006,7 @@ export function PaperPlane({
               <i />
             </div>
             <h3>{sentTitle}</h3>
-            <p>
-              {to} la lira très vite
-              {data.email ? <> et vous répondra à {data.email}</> : null}.
-            </p>
+            <p>{sentMessage}</p>
             <button type="button" className="pp-again" onClick={reset}>
               Écrire une autre lettre
             </button>
