@@ -262,9 +262,12 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
             <div className="g-page-artist">{project.role}</div>
             <p className="g-page-desc">{project.description}</p>
 
-            <div className="g-page-metric">
-              <strong>{project.metricValue}</strong>
-              <span>{project.metricLabel}</span>
+            <div
+              className="g-page-metric"
+              aria-label={`Focus technique : ${project.focusTag} — ${project.focusLabel}`}
+            >
+              <strong>{project.focusTag}</strong>
+              <span>{project.focusLabel}</span>
             </div>
             <div className="g-page-tax">
               Stack principale : {project.stackLabel} · Réalisé par Kenneth KPANOU ({project.year}).
