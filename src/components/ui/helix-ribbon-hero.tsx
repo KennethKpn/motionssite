@@ -125,7 +125,7 @@ const TECHNICAL_DOMAINS_ITEMS: ArchiveDetailItem[] = [
     subtitle: "Typage strict, Design Systems & composants réutilisables",
     meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Conception d'interfaces typées bout-en-bout, schémas de validation et bibliothèques de primitives accessibles.",
+      "Conception d'interfaces typées bout-en-bout, schémas de validation et composants réutilisables.",
     description:
       "Validation pratique autour de l'architecture React 19 + TypeScript strict : inférence avancée, contrats d'API front/back, tokens CSS sémantiques et structuration de Design Systems maintenables en équipe.",
     highlights: [
@@ -142,9 +142,9 @@ const TECHNICAL_DOMAINS_ITEMS: ArchiveDetailItem[] = [
     subtitle: "Web Animations API, Scroll-Driven Choreography & Performance",
     meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Orchestration d'animations GPU fluides sans blocage du thread principal et rendu Canvas/Three.js optimisé.",
+      "Animations au défilement avec Web Animations API, GSAP et éléments de rendu Canvas/Three.js.",
     description:
-      "Maîtrise des mécaniques de rendu navigateur (Composite vs Layout), découplage des boucles rAF hors du cycle React et scénographie d'interactions au défilement respectant prefers-reduced-motion.",
+      "Mise en scène d'interactions au défilement, utilisation de requestAnimationFrame et prise en compte de prefers-reduced-motion.",
     highlights: [
       { label: "Outils", value: "WAAPI · GSAP · Three.js" },
       { label: "Rendu", value: "Transforms CSS · requestAnimationFrame" },
@@ -514,7 +514,7 @@ export default function HelixRibbonHero({
 
       // Compute folder dimensions so both folders align cleanly on one row on >=760px
       if (mobile) {
-        const mw = Math.max(190, Math.min(250, Math.floor((W - 2 * g - 20) / 2)));
+        const mw = Math.max(150, Math.min(250, Math.floor((W - 2 * g - 20) / 2)));
         setFolderWidth(mw);
         setFolderGap(18);
       } else {
@@ -866,7 +866,7 @@ export default function HelixRibbonHero({
                       openModalForId("domaines-techniques", "tech-frontend-ts"),
                   },
                   {
-                    label: "Focus Accessibilité WCAG",
+                    label: "Focus accessibilité web",
                     onSelect: () =>
                       openModalForId("domaines-techniques", "tech-a11y-web"),
                   },
@@ -874,7 +874,7 @@ export default function HelixRibbonHero({
               />
               <span className="hrh-folder-caption">
                 <span className="hrh-folder-dot" aria-hidden="true" />
-                02 · TypeScript, React, WCAG &amp; Data
+                02 · TypeScript, React, motion &amp; data
               </span>
             </div>
 
