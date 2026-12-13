@@ -13,10 +13,9 @@ import GlassFolder, {
  *
  * Preserves the signature "SALUT, MOI C'EST KENNETH" editorial split transition
  * on the mint-to-studio-forest canvas, while replacing the spinning 3D helix
- * with 3 aligned frosted-glass folders pulled upward into focus:
+ * with 2 aligned frosted-glass folders pulled upward into focus:
  *   1. Réalisations
- *   2. Certifications
- *   3. Accomplissements (hackathons, conférences, concours, réunions)
+ *   2. Domaines techniques
  */
 
 export interface HelixRibbonHeroProps {
@@ -35,7 +34,7 @@ export interface HelixRibbonHeroProps {
   className?: string;
 }
 
-type ArchiveCategory = "realisations" | "certifications" | "accomplissements";
+type ArchiveCategory = "realisations" | "domaines-techniques";
 
 interface ArchiveDetailItem {
   id: string;
@@ -117,10 +116,10 @@ function realizationToDetail(r: Realization): ArchiveDetailItem {
   };
 }
 
-const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
+const TECHNICAL_DOMAINS_ITEMS: ArchiveDetailItem[] = [
   {
-    id: "cert-frontend-ts",
-    category: "certifications",
+    id: "tech-frontend-ts",
+    category: "domaines-techniques",
     categoryLabel: "DOMAINE TECHNIQUE · INGÉNIERIE",
     title: "TypeScript & Architecture UI",
     subtitle: "Typage strict, Design Systems & composants réutilisables",
@@ -130,16 +129,16 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
     description:
       "Validation pratique autour de l'architecture React 19 + TypeScript strict : inférence avancée, contrats d'API front/back, tokens CSS sémantiques et structuration de Design Systems maintenables en équipe.",
     highlights: [
-      { label: "Focus", value: "TypeScript 5+ · Generics & Discriminated Unions" },
-      { label: "UI Systems", value: "Design Tokens · Composants Polymorphes" },
-      { label: "Application", value: "KpnUI System, Marsal Technologies, DevConnect" },
+      { label: "Pratique", value: "TypeScript · Types utilitaires · Schémas" },
+      { label: "Interface", value: "Design tokens · Composants réutilisables" },
+      { label: "Application", value: "Portfolio, interfaces et composants UI" },
     ],
   },
   {
-    id: "cert-react-motion",
-    category: "certifications",
+    id: "tech-react-motion",
+    category: "domaines-techniques",
     categoryLabel: "DOMAINE TECHNIQUE · MOTION & RENDU",
-    title: "React Avancé & Motion Web",
+    title: "React & Motion Web",
     subtitle: "Web Animations API, Scroll-Driven Choreography & Performance",
     meta: "PRATIQUE TECHNIQUE",
     summary:
@@ -147,31 +146,31 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
     description:
       "Maîtrise des mécaniques de rendu navigateur (Composite vs Layout), découplage des boucles rAF hors du cycle React et scénographie d'interactions au défilement respectant prefers-reduced-motion.",
     highlights: [
-      { label: "Moteur", value: "WAAPI · requestAnimationFrame · Three.js" },
-      { label: "Fluidité", value: "Transforms GPU & zéro layout thrashing" },
-      { label: "Application", value: "IconLabs Studio, PulseMetrics Canvas" },
+      { label: "Outils", value: "WAAPI · GSAP · Three.js" },
+      { label: "Rendu", value: "Transforms CSS · requestAnimationFrame" },
+      { label: "Application", value: "Animations web et visualisation Canvas" },
     ],
   },
   {
-    id: "cert-a11y-wcag",
-    category: "certifications",
+    id: "tech-a11y-web",
+    category: "domaines-techniques",
     categoryLabel: "DOMAINE TECHNIQUE · QUALITÉ WEB",
-    title: "Accessibilité & Qualité WCAG 2.2",
-    subtitle: "Sémantique HTML, navigation clavier & contrastes AA/AAA",
+    title: "Accessibilité web & navigation clavier",
+    subtitle: "Sémantique HTML, focus visible & gestion des modales",
     meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Standards d'ergonomie clavier, focus traps propres sur modales/tiroirs et lisibilité universelle.",
+      "Pratiques d'accessibilité appliquées aux composants : sémantique HTML, états de focus et interactions clavier.",
     description:
-      "Intégration systématique de l'accessibilité dès la maquette : attributs ARIA rigoureux, gestion d'inertie sur contenus masqués, raccourcis clavier complets et ratios de contraste validés.",
+      "Travail sur la sémantique HTML, les libellés ARIA, les états de focus et la restitution du focus lors des interactions et ouvertures de modales. Les niveaux de conformité restent à auditer.",
     highlights: [
-      { label: "Normes", value: "WCAG 2.2 AA · Bonnes pratiques Opquast" },
-      { label: "Ergonomie", value: "Roving tabindex · Escape & Focus restoration" },
-      { label: "Application", value: "Composants interactifs & portails académiques" },
+      { label: "Repères", value: "Sémantique HTML · Attributs ARIA" },
+      { label: "Interactions", value: "Navigation clavier · Focus visible" },
+      { label: "Application", value: "Composants et interfaces interactives" },
     ],
   },
   {
-    id: "cert-pg-supabase",
-    category: "certifications",
+    id: "tech-pg-supabase",
+    category: "domaines-techniques",
     categoryLabel: "DOMAINE TECHNIQUE · BACKEND & DATA",
     title: "PostgreSQL, RLS & Architectures Full-Stack",
     subtitle: "Modélisation relationnelle, sécurité par lignes & APIs Node.js",
@@ -188,88 +187,13 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   },
 ];
 
-const ACCOMPLISHMENTS_ITEMS: ArchiveDetailItem[] = [
-  {
-    id: "acc-hackathon-benin",
-    category: "accomplissements",
-    categoryLabel: "HACKATHON · PROTOTYPAGE RAPIDE",
-    title: "Hackathon Innovation Digitale",
-    subtitle: "Conception d'un prototype IoT & PWA résiliente en 48 heures",
-    meta: "HACKATHON · COTONOU 2025",
-    summary:
-      "Sprint produit de 48h : architecture temps réel, interface terrain offline-first et soutenance devant jury technique.",
-    description:
-      "Coordination technique du front React et de la synchronisation hors-ligne pendant un marathon de création à Cotonou : de la validation du besoin terrain jusqu'à la démo fonctionnelle en conditions réelles.",
-    highlights: [
-      { label: "Format", value: "Sprint intensif 48h en équipe pluridisciplinaire" },
-      { label: "Contribution", value: "Architecture UI · Synchronisation Offline & Pitch" },
-      { label: "Retombée", value: "Base fonctionnelle reprise sur AgriTrack IoT" },
-    ],
-  },
-  {
-    id: "acc-conference-web3d",
-    category: "accomplissements",
-    categoryLabel: "CONFÉRENCE · PARTAGE TECHNIQUE",
-    title: "Conférence Interfaces Web & 3D",
-    subtitle: "Retour d'expérience sur le Design Engineering et le mouvement sur le web",
-    meta: "CONFÉRENCE · SPEAKER 2025",
-    summary:
-      "Présentation devant développeurs et designers sur l'équilibre entre créativité 3D et performance 4G mobile.",
-    description:
-      "Intervention consacrée aux architectures hybrides HTML/Canvas/Three.js en contexte ouest-africain : comment livrer des expériences visuelles mémorables tout en gardant un chargement léger sur mobile.",
-    highlights: [
-      { label: "Thème", value: "Scénographie web fluide & poids d'actifs maîtrisé" },
-      { label: "Public", value: "Développeurs Front, Designers UI & Étudiants" },
-      { label: "Supports", value: "Démos live Marsal & IconLabs Studio" },
-    ],
-  },
-  {
-    id: "acc-concours-solutions",
-    category: "accomplissements",
-    categoryLabel: "CONCOURS · PRODUIT NUMÉRIQUE",
-    title: "Concours Solutions Numériques",
-    subtitle: "Finaliste avec une plateforme d'entraide et de paiement unifiée",
-    meta: "CONCOURS · FINALISTE 2024",
-    summary:
-      "Sélection en finale grâce à l'exécution produit, la clarté du parcours utilisateur et la robustesse technique.",
-    description:
-      "Évaluation par un jury d'ingénieurs et d'entrepreneurs sur la faisabilité technique, la sécurité des flux et la qualité de l'expérience utilisateur pour les marchands et développeurs locaux.",
-    highlights: [
-      { label: "Distinction", value: "Projet finaliste — Catégorie Plateformes Web" },
-      { label: "Critères", value: "UX/UI, fiabilité API & impact écosystème" },
-      { label: "Livrables", value: "Dossier d'architecture & démonstration interactive" },
-    ],
-  },
-  {
-    id: "acc-reunions-communaute",
-    category: "accomplissements",
-    categoryLabel: "RÉUNIONS & COMMUNAUTÉ TECH",
-    title: "Rencontres Dev & Tables Rondes",
-    subtitle: "Animation d'ateliers React/TypeScript, revues de code & mentorat",
-    meta: "RÉUNIONS TECH · 2024–2026",
-    summary:
-      "Participation active aux réunions de communauté technique, revues d'architecture et sessions d'entraide à Cotonou.",
-    description:
-      "Organisation et participation régulière aux rencontres locales autour du développement web moderne : ateliers pratiques de débogage, retours UX sur projets juniors et échanges sur l'écosystème open-source.",
-    highlights: [
-      { label: "Format", value: "Meetups mensuels, code reviews & mentorat" },
-      { label: "Sujets", value: "React 19, TypeScript, Supabase & Accessibilité" },
-      { label: "Écosystème", value: "Lié à l'initiative communautaire DevConnect" },
-    ],
-  },
-];
-
 const FOLDER_RECIPES: {
-  certifications: {
-    art: Parameters<typeof GlassFolder>[0]["art"];
-    files: FolderFile[];
-  };
-  accomplissements: {
+  technicalDomains: {
     art: Parameters<typeof GlassFolder>[0]["art"];
     files: FolderFile[];
   };
 } = {
-  certifications: {
+  technicalDomains: {
     art: {
       style: "marble",
       colors: [
@@ -289,70 +213,27 @@ const FOLDER_RECIPES: {
     },
     files: [
       {
-        id: "cert-pg-supabase",
+        id: "tech-pg-supabase",
         name: "PostgreSQL & RLS",
         meta: "PostgreSQL",
         art: "dusk",
       },
       {
-        id: "cert-a11y-wcag",
-        name: "Accessibilité WCAG 2.2",
-        meta: "Accessibilité",
+        id: "tech-a11y-web",
+        name: "Accessibilité web",
+        meta: "Clavier & sémantique",
       },
       {
-        id: "cert-react-motion",
-        name: "React & Motion 60FPS",
+        id: "tech-react-motion",
+        name: "React & Motion Web",
         meta: "Motion Web",
         art: "glacier",
       },
       {
-        id: "cert-frontend-ts",
+        id: "tech-frontend-ts",
         name: "TypeScript & UI Sys.",
         meta: "TypeScript",
         art: "aurora",
-      },
-    ],
-  },
-  accomplissements: {
-    art: {
-      style: "streak",
-      colors: [
-        "#0b2f20",
-        "#1a5a40",
-        "#52b287",
-        "#e9cf87",
-        "#f4f1ea",
-        "#b4462f",
-      ],
-      scale: 0.72,
-      warp: 1.9,
-      angle: -0.52,
-      gloss: 0.28,
-      veins: 0.14,
-    },
-    files: [
-      {
-        id: "acc-reunions-communaute",
-        name: "Rencontres Dev & Tech",
-        meta: "Réunions · 24–26",
-      },
-      {
-        id: "acc-concours-solutions",
-        name: "Concours Solutions",
-        meta: "Finaliste · 2024",
-        art: "dusk",
-      },
-      {
-        id: "acc-conference-web3d",
-        name: "Conférence Web & 3D",
-        meta: "Speaker · 2025",
-        art: "aurora",
-      },
-      {
-        id: "acc-hackathon-benin",
-        name: "Hackathon Innovation",
-        meta: "48h IoT · 2025",
-        art: "ember",
       },
     ],
   },
@@ -443,8 +324,8 @@ export default function HelixRibbonHero({
   name = "Kenneth",
   portrait = "/assets/personalized/hero-cutout.png",
   portraitAlt = "Portrait de Kenneth KPANOU",
-  count = "( 03 dossiers · archives )",
-  bio = "Kenneth KPANOU conçoit des interfaces, architectures full-stack et expériences interactives — explorez ses réalisations, certifications et accomplissements.",
+  count = "( 02 dossiers · archives )",
+  bio = "Kenneth KPANOU conçoit des interfaces, architectures full-stack et expériences interactives — explorez ses projets et ses domaines techniques.",
   scrollHint = "Faites défiler ↓",
   autoPlay = false,
   fontHref = null,
@@ -462,7 +343,6 @@ export default function HelixRibbonHero({
   const foldersHeadRef = React.useRef<HTMLDivElement | null>(null);
   const folderSlot0Ref = React.useRef<HTMLDivElement | null>(null);
   const folderSlot1Ref = React.useRef<HTMLDivElement | null>(null);
-  const folderSlot2Ref = React.useRef<HTMLDivElement | null>(null);
 
   const [ready, setReady] = React.useState(false);
   const [reduced, setReduced] = React.useState(false);
@@ -546,7 +426,6 @@ export default function HelixRibbonHero({
     const slots = [
       folderSlot0Ref.current,
       folderSlot1Ref.current,
-      folderSlot2Ref.current,
     ];
     if (
       !ready ||
@@ -633,14 +512,14 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      // Compute folder dimensions so all 3 folders align cleanly on 1 horizontal row on >=760px
+      // Compute folder dimensions so both folders align cleanly on one row on >=760px
       if (mobile) {
         const mw = Math.max(190, Math.min(250, Math.floor((W - 2 * g - 20) / 2)));
         setFolderWidth(mw);
         setFolderGap(18);
       } else {
         const rowGap = Math.round(Math.min(44, Math.max(18, W * 0.025)));
-        const maxByWidth = Math.floor((W - 2 * g - 2 * rowGap) / 3);
+        const maxByWidth = Math.floor((W - 2 * g - rowGap) / 2);
         const maxByHeight = Math.floor((H - 220) * 0.72);
         const fw = Math.max(196, Math.min(312, maxByWidth, maxByHeight));
         setFolderWidth(fw);
@@ -813,9 +692,7 @@ export default function HelixRibbonHero({
     const list =
       category === "realisations"
         ? realizationDetails
-        : category === "certifications"
-        ? CERTIFICATIONS_ITEMS
-        : ACCOMPLISHMENTS_ITEMS;
+        : TECHNICAL_DOMAINS_ITEMS;
     if (!list.length) return;
     const found = id ? list.findIndex((item) => item.id === id) : -1;
     setModalState({
@@ -827,9 +704,7 @@ export default function HelixRibbonHero({
   const activeList: ArchiveDetailItem[] = modalState
     ? modalState.category === "realisations"
       ? realizationDetails
-      : modalState.category === "certifications"
-      ? CERTIFICATIONS_ITEMS
-      : ACCOMPLISHMENTS_ITEMS
+      : TECHNICAL_DOMAINS_ITEMS
     : [];
   const activeItem =
     modalState && activeList.length
@@ -892,7 +767,7 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        {/* 3 Aligned Glass Folders Pulled Upward Into Focus */}
+        {/* 2 Aligned Glass Folders Pulled Upward Into Focus */}
         <div
           ref={foldersLayerRef}
           className="hrh-folders-layer"
@@ -904,7 +779,7 @@ export default function HelixRibbonHero({
             style={{ opacity: 0 }}
           >
             <span className="hrh-folders-kicker">
-              Archives Studio · 03 Dossiers classés
+              Archives Studio · 02 Dossiers classés
             </span>
             <span className="hrh-folders-sub">
               Survoler pour incliner · Cliquer sur un dossier pour ouvrir
@@ -925,7 +800,7 @@ export default function HelixRibbonHero({
             >
               <GlassFolder
                 label="Réalisations"
-                meta="9 projets livrés"
+                meta="9 projets présentés"
                 tone="light"
                 art="verdant"
                 seed={7}
@@ -941,7 +816,7 @@ export default function HelixRibbonHero({
                 }
                 menu={[
                   {
-                    label: "Parcourir les 9 projets",
+                    label: "Parcourir les 9 projets présentés",
                     onSelect: () => openModalForId("realisations", "real-marsal"),
                   },
                   {
@@ -972,7 +847,7 @@ export default function HelixRibbonHero({
                 label="Domaines techniques"
                 meta="4 domaines"
                 tone="dark"
-                art={FOLDER_RECIPES.certifications.art as FolderArt}
+                art={FOLDER_RECIPES.technicalDomains.art as FolderArt}
                 seed={19}
                 width={folderWidth}
                 appear={false}
@@ -980,20 +855,20 @@ export default function HelixRibbonHero({
                 labelPlacement="top-left"
                 open={activeFolder === 1}
                 onOpenChange={(next) => setActiveFolder(next ? 1 : null)}
-                files={FOLDER_RECIPES.certifications.files}
+                files={FOLDER_RECIPES.technicalDomains.files}
                 onFileSelect={(file, idx) =>
-                  openModalForId("certifications", file.id, idx)
+                  openModalForId("domaines-techniques", file.id, idx)
                 }
                 menu={[
                   {
                     label: "Explorer les domaines",
                     onSelect: () =>
-                      openModalForId("certifications", "cert-frontend-ts"),
+                      openModalForId("domaines-techniques", "tech-frontend-ts"),
                   },
                   {
                     label: "Focus Accessibilité WCAG",
                     onSelect: () =>
-                      openModalForId("certifications", "cert-a11y-wcag"),
+                      openModalForId("domaines-techniques", "tech-a11y-web"),
                   },
                 ]}
               />
@@ -1003,48 +878,6 @@ export default function HelixRibbonHero({
               </span>
             </div>
 
-            {/* Dossier 3 : Accomplissements */}
-            <div
-              ref={folderSlot2Ref}
-              className="hrh-folder-slot"
-              data-accent="amber"
-              data-active={activeFolder === 2 || undefined}
-              style={{ opacity: 0 }}
-            >
-              <GlassFolder
-                label="Accomplissements"
-                meta="Hackathons & confs"
-                tone="light"
-                art={FOLDER_RECIPES.accomplissements.art as FolderArt}
-                seed={23}
-                width={folderWidth}
-                appear={false}
-                action="more"
-                labelPlacement="top-right"
-                open={activeFolder === 2}
-                onOpenChange={(next) => setActiveFolder(next ? 2 : null)}
-                files={FOLDER_RECIPES.accomplissements.files}
-                onFileSelect={(file, idx) =>
-                  openModalForId("accomplissements", file.id, idx)
-                }
-                menu={[
-                  {
-                    label: "Hackathons & Concours",
-                    onSelect: () =>
-                      openModalForId("accomplissements", "acc-hackathon-benin"),
-                  },
-                  {
-                    label: "Conférences & Réunions",
-                    onSelect: () =>
-                      openModalForId("accomplissements", "acc-conference-web3d"),
-                  },
-                ]}
-              />
-              <span className="hrh-folder-caption">
-                <span className="hrh-folder-dot" aria-hidden="true" />
-                03 · Hackathons, conférences &amp; concours
-              </span>
-            </div>
           </div>
         </div>
 
