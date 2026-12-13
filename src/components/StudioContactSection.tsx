@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "../data/socials";
+import { createContactMailto } from "../data/contact";
+import type { PaperPlaneData } from "./ui/paper-plane";
 import { SocialBrandIcon } from "./SocialBrandIcon";
 import { PaperPlane } from "./ui/paper-plane";
 import {
@@ -104,6 +106,13 @@ export function StudioContactSection({
       return tEnd;
     },
     []
+  );
+
+  const handlePaperPlaneSubmit = React.useCallback(
+    (data: PaperPlaneData) => {
+      window.location.assign(createContactMailto(data, email));
+    },
+    [email]
   );
 
   const handleCopyEmail = async () => {
@@ -240,6 +249,9 @@ export function StudioContactSection({
                     to="Kenneth"
                     accent="#b4462f"
                     watermark={false}
+                    onSubmit={handlePaperPlaneSubmit}
+                    sentTitle="Brouillon prêt à envoyer"
+                    sentMessage="Votre messagerie devrait s’ouvrir avec le message prérempli. Vérifiez-le, puis cliquez sur Envoyer."
                   />
                   <b className="ab-tag" aria-hidden="true">
                     avion-papier.form
