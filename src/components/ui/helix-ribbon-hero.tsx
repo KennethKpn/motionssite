@@ -108,8 +108,6 @@ function realizationToDetail(r: Realization): ArchiveDetailItem {
       { label: "Axes majeurs", value: r.focusOptions.join(" · ") },
       { label: "Livrables", value: r.deliveryOptions.join(" · ") },
     ],
-    image:
-      typeof document !== "undefined" ? getProjectWarpCardDataUrl(r) : undefined,
     videoUrl: r.videoUrl,
     href: r.repoUrl,
     hrefLabel: "Voir le dépôt GitHub",
@@ -706,10 +704,27 @@ export default function HelixRibbonHero({
       ? realizationDetails
       : TECHNICAL_DOMAINS_ITEMS
     : [];
-  const activeItem =
+  const selectedItem =
     modalState && activeList.length
       ? activeList[modalState.index % activeList.length]
       : null;
+
+  // Detail artwork is generated only when that project is opened, not for all
+  // nine project records during initial mount.
+  const activeItem = selectedItem
+    ? selectedItem.category === "realisations" && !selectedItem.image
+      ? {
+          ...selectedItem,
+          image:
+            typeof document !== "undefined"
+              ? getProjectWarpCardDataUrl(
+                  REALIZATIONS.find((r) => `real-${r.slug}` === selectedItem.id) ??
+                    REALIZATIONS[0]
+                )
+              : undefined,
+        }
+      : selectedItem
+    : null;
 
   return (
     <section
