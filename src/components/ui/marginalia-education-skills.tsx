@@ -580,9 +580,9 @@ const DEFAULTS = {
       circled: true,
     },
   ] as MgnEducation[],
-  cvUrl: "https://github.com/KennethKpn",
-  cvTag: "github",
-  cvNote: "mon profil GitHub",
+  cvUrl: "/api/cv",
+  cvTag: "PDF",
+  cvNote: "télécharger mon CV",
   languagesTitle: "Langues",
   languages: [] as MgnLanguage[],
   tools: [
@@ -1049,6 +1049,12 @@ export default function MarginaliaEducationSkills({
   const skillsRef = React.useRef<HTMLElement | null>(null);
   const [on, setOn] = React.useState(-1);
 
+  // Keep the QR destination absolute so it remains scannable on any deployment domain.
+  const cvQrUrl =
+    cvUrl && typeof window !== "undefined"
+      ? new URL(cvUrl, window.location.origin).toString()
+      : cvUrl ?? "";
+
   const colors = {
     paper: "#f4f1ea",
     night: "#0b2f20",
@@ -1116,7 +1122,7 @@ export default function MarginaliaEducationSkills({
         : 0.6;
       tEnd = Math.max(tEnd, introEnd);
 
-      // 3. Weaver picks & pastes QR card with github.qr label + Relay draws arrow & label
+      // 3. Weaver places the downloadable CV PDF QR code + Relay draws arrow and label
       const qrBox = q(".mgn-qr-item");
       const qrTag = q(".mgn-qr-tag .mgn-write");
       if (qrBox) {
@@ -1451,17 +1457,16 @@ export default function MarginaliaEducationSkills({
                     <a
                       className="mgn-qr"
                       href={cvUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={"Ouvrir le lien : " + cvUrl}
+                      download="CV-KPANOU-Kenneth-Yisse.pdf"
+                      aria-label="Télécharger le CV de KPANOU Kenneth Yissé au format PDF"
                     >
                       <span className="mgn-qr-tag">
                         <span className="mgn-write">{cvTag}</span>
                       </span>
-                      <QRCode text={cvUrl} />
+                      <QRCode text={cvQrUrl} />
                     </a>
                     <b className="ab-tag" aria-hidden="true">
-                      github.qr
+                      cv.pdf
                     </b>
                   </div>
                 </div>
