@@ -81,7 +81,7 @@ const DEFAULT_PROJECTS: SynapseProject[] = REALIZATIONS.slice(0, 3).map((r) => (
 const DEFAULT_CLIENTS: SynapseClient[] = [
   {
     name: "Marsal Smart Technologies",
-    work: "Refonte B2B/B2C, carrousel 3D & catalogue 28 produits",
+    work: "Refonte B2B/B2C, carrousel 3D & catalogue produits",
     year: "2026",
   },
   {
