@@ -47,7 +47,7 @@ Pour activer l'envoi sur Vercel, configurer les variables suivantes dans les par
 
 Ne jamais préfixer ces secrets par `VITE_` et ne jamais les committer. Le fichier `.env.example` documente les noms attendus sans contenir de secrets. Tant que la clé et l'expéditeur ne sont pas configurés, le formulaire indique qu'il n'est pas encore activé et affiche le moyen de contact direct.
 
-La fonction valide les champs, limite les longueurs, échappe le HTML du message, vérifie l'origine de la requête et inclut un champ honeypot simple contre les robots. Une limitation distribuée des envois (par exemple via un service de rate limiting) reste à ajouter avant une ouverture à fort trafic.
+La fonction valide les champs, limite les longueurs, échappe le HTML du message, vérifie l'origine de la requête et inclut un champ honeypot simple contre les robots. En complément, une règle WAF Vercel appliquée au projet limite `POST /api/contact` à 5 requêtes par adresse IP sur une fenêtre fixe de 10 minutes. Au-delà, Vercel renvoie `429 Too Many Requests` avant l'exécution de la fonction, et le formulaire invite le visiteur à patienter. La règle est configurée dans Vercel (pas dans le dépôt) ; sur l'offre Hobby, le compteur est par IP, donc plusieurs personnes derrière la même adresse publique partagent la même limite.
 
 ## Déploiement
 
