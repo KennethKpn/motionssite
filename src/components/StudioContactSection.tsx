@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "../data/socials";
-import { createContactMailto } from "../data/contact";
 import type { PaperPlaneData } from "./ui/paper-plane";
 import { SocialBrandIcon } from "./SocialBrandIcon";
 import { PaperPlane } from "./ui/paper-plane";
@@ -109,10 +108,23 @@ export function StudioContactSection({
   );
 
   const handlePaperPlaneSubmit = React.useCallback(
-    (data: PaperPlaneData) => {
-      window.location.assign(createContactMailto(data, email));
+    async (data: PaperPlaneData) => {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result = (await response.json().catch(() => null)) as
+        | { error?: string }
+        | null;
+      if (!response.ok) {
+        throw new Error(
+          result?.error ||
+            "Le service de contact est momentanément indisponible. Utilisez l'adresse e-mail affichée sur la page."
+        );
+      }
     },
-    [email]
+    []
   );
 
   const handleCopyEmail = async () => {
@@ -237,8 +249,8 @@ export function StudioContactSection({
                 </div>
               </div>
               <p className="sc-ct-note">
-                Rédigez votre message ici : il ouvrira un brouillon dans votre
-                messagerie. Vérifiez-le, puis cliquez sur Envoyer.
+                Votre message est transmis directement depuis ce formulaire.
+                Votre adresse e-mail sera utilisée uniquement pour vous répondre.
               </p>
             </div>
 
@@ -250,8 +262,8 @@ export function StudioContactSection({
                     accent="#b4462f"
                     watermark={false}
                     onSubmit={handlePaperPlaneSubmit}
-                    sentTitle="Brouillon prêt à envoyer"
-                    sentMessage="Votre messagerie devrait s’ouvrir avec le message prérempli. Vérifiez-le, puis cliquez sur Envoyer."
+                    sentTitle="Message transmis"
+                    sentMessage="Merci pour votre message. Il a bien été transmis ; Kenneth pourra vous répondre à l'adresse indiquée."
                   />
                   <b className="ab-tag" aria-hidden="true">
                     avion-papier.form
