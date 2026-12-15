@@ -115,6 +115,26 @@ export function createBrevoContactPayload(
 }
 
 /**
+ * Converts an HTTP response from the contact endpoint into a visitor-safe
+ * message. Vercel WAF may return a non-JSON 429 before the function executes.
+ */
+export function contactResponseErrorMessage(
+  status: number,
+  payload: unknown,
+): string {
+  if (status === 429) {
+    return "Trop de demandes ont été envoyées depuis cette connexion. Veuillez patienter quelques minutes avant de réessayer.";
+  }
+
+  if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+    const error = (payload as Record<string, unknown>).error;
+    if (typeof error === "string" && error.trim()) return error.trim();
+  }
+
+  return "Le service de contact est momentanément indisponible. Utilisez l'adresse e-mail affichée sur la page.";
+}
+
+/**
  * Prepares a message in the visitor's email client as a fallback.
  * This deliberately does not claim to send the email from the website.
  */
