@@ -127,6 +127,48 @@ test("contact endpoint returns a clear inactive state when Brevo is not configur
   });
 });
 
+test("contact endpoint logs a safe Brevo rejection diagnostic without exposing provider details", async () => {
+  await withBrevoEnvironment(
+    { apiKey: "test-only-api-key", senderEmail: "sender@example.com" },
+    async () => {
+      const originalFetch = globalThis.fetch;
+      const originalConsoleError = console.error;
+      let logged: unknown[] = [];
+
+      globalThis.fetch = async () =>
+        Response.json(
+          { code: "unauthorized", message: "Key not found" },
+          { status: 401 },
+        );
+      console.error = (...args: unknown[]) => {
+        logged = args;
+      };
+
+      try {
+        const response = makeResponse();
+        await contactHandler(
+          makeRequest(),
+          response as unknown as ServerResponse,
+        );
+
+        assert.equal(response.statusCode, 502);
+        assert.match(response.body, /Brevo n'a pas accepté l'envoi/);
+        assert.doesNotMatch(response.body, /Key not found|unauthorized/);
+        assert.equal(logged[0], "[api/contact] Brevo rejected the email request");
+        assert.deepEqual(logged[1], {
+          status: 401,
+          code: "unauthorized",
+          message: "Key not found",
+        });
+        assert.doesNotMatch(JSON.stringify(logged), /test-only-api-key/);
+      } finally {
+        globalThis.fetch = originalFetch;
+        console.error = originalConsoleError;
+      }
+    },
+  );
+});
+
 test("contact endpoint sends the validated payload to Brevo without exposing its API key", async () => {
   await withBrevoEnvironment(
     { apiKey: "test-only-api-key", senderEmail: "sender@example.com" },
