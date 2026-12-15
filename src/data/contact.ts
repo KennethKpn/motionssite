@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL } from "./socials";
+import { CONTACT_EMAIL } from "./socials.js";
 
 export type ContactMessage = {
   name: string;
