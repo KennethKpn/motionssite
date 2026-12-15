@@ -910,9 +910,9 @@ export function PaperPlane({
 .${sc2} .pp-in::placeholder{color:rgba(13,15,14,.42)}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac)}
 .${sc2} .pp-msg:focus-visible{outline:none}
-.${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.${sc2} .pp-err{font-size:12.5px;font-weight:600;color:var(--ac);min-height:1em}
-.${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:3px;background:#0b2f20;color:#f4f1ea;font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 20px -10px rgba(11,47,32,.6);transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s}
+.${sc2} .pp-foot{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px}
+.${sc2} .pp-err{flex:1 1 150px;min-width:0;max-width:100%;font-size:12.5px;font-weight:600;color:var(--ac);line-height:1.35;min-height:1em;overflow-wrap:anywhere}
+.${sc2} .pp-send{flex:0 0 auto;all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:3px;background:#0b2f20;color:#f4f1ea;font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 20px -10px rgba(11,47,32,.6);transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s}
 .${sc2} .pp-send:hover{transform:translateY(-2px);background:#1a5a40}
 .${sc2} .pp-send:hover svg{transform:translate(3px,-3px) rotate(-6deg)}
 .${sc2} .pp-send svg{width:17px;height:17px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
