@@ -37,8 +37,18 @@ Une GitHub Action lance ces vérifications sur les pushs vers `main` et les pull
 
 ## Contact
 
-Le formulaire prépare un brouillon via le client e-mail du visiteur (`mailto:`). Le site ne transmet pas encore les messages depuis un serveur. Pour un envoi indépendant de la messagerie du visiteur, il faudra connecter un fournisseur d'e-mail transactionnel et stocker ses identifiants côté serveur.
+Le formulaire transmet les demandes à une fonction serveur `/api/contact`, qui envoie le message avec l'API transactionnelle Brevo. Le destinataire reste l'adresse `CONTACT_EMAIL` définie dans `src/data/socials.ts`. L'adresse saisie par le visiteur est utilisée comme adresse de réponse, pas comme expéditeur.
+
+Pour activer l'envoi sur Vercel, configurer les variables suivantes dans les paramètres du projet, pour chaque environnement où le formulaire doit fonctionner :
+
+- `BREVO_API_KEY` : clé API Brevo, uniquement côté serveur.
+- `BREVO_SENDER_EMAIL` : adresse d'expéditeur active et autorisée dans Brevo.
+- `BREVO_SENDER_NAME` : nom affiché comme expéditeur (facultatif).
+
+Ne jamais préfixer ces secrets par `VITE_` et ne jamais les committer. Le fichier `.env.example` documente les noms attendus sans contenir de secrets. Tant que la clé et l'expéditeur ne sont pas configurés, le formulaire indique qu'il n'est pas encore activé et affiche le moyen de contact direct.
+
+La fonction valide les champs, limite les longueurs, échappe le HTML du message, vérifie l'origine de la requête et inclut un champ honeypot simple contre les robots. Une limitation distribuée des envois (par exemple via un service de rate limiting) reste à ajouter avant une ouverture à fort trafic.
 
 ## Déploiement
 
-Le projet est conçu pour être déployé comme une application Vite statique. Les variables et secrets éventuels doivent rester dans l'environnement de déploiement, jamais dans le code versionné.
+Le frontend reste une application Vite statique, avec les fonctions serveur définies dans le dossier `api/`. Vercel doit déployer ces fonctions en même temps que le frontend. Les variables et secrets doivent être ajoutés dans les paramètres Vercel du projet, jamais dans le code versionné.
