@@ -3,7 +3,7 @@ import {
   createBrevoContactPayload,
   validateContactMessage,
   type ContactSubmission,
-} from "../src/data/contact";
+} from "../src/data/contact.js";
 
 type ContactRequest = IncomingMessage & { body?: unknown };
 
