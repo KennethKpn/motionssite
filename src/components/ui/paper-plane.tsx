@@ -1010,7 +1010,7 @@ export function PaperPlane({
                 className="pp-send"
                 disabled={phase === "sending" || phase === "folding"}
               >
-                {phase === "sending" ? "Envoi…" : "Plier &amp; envoyer"}
+                {phase === "sending" ? "Envoi…" : "Plier & envoyer"}
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
