@@ -127,7 +127,28 @@ export default async function handler(
     });
 
     if (!brevoResponse.ok) {
-      // Do not return provider details or credentials to the public caller.
+      // Keep provider diagnostics server-side; never expose them to visitors.
+      const providerError = (await brevoResponse.json().catch(() => null)) as
+        | { code?: unknown; message?: unknown }
+        | null;
+      const providerCode =
+        typeof providerError?.code === "string"
+          ? providerError.code.slice(0, 100)
+          : undefined;
+      const providerMessage =
+        typeof providerError?.message === "string"
+          ? providerError.message
+              .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email]")
+              .replace(/(?:xkeysib|xsmtpsib)-[A-Za-z0-9_-]+/gi, "[redacted]")
+              .replace(/[\\r\\n\\t]+/g, " ")
+              .slice(0, 240)
+          : undefined;
+
+      console.error("[api/contact] Brevo rejected the email request", {
+        status: brevoResponse.status,
+        code: providerCode,
+        message: providerMessage,
+      });
       respond(response, 502, {
         error:
           "Brevo n'a pas accepté l'envoi. Réessayez plus tard ou contactez Kenneth directement.",
