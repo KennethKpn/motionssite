@@ -19,7 +19,7 @@ const cn = (...classes: Array<string | undefined | false | null>) =>
    Falls back to a simple fade without WebGL or with reduced motion.
    ────────────────────────────────────────────────────────────────────────── */
 
-export type PaperPlaneData = { name: string; email: string; message: string };
+export type PaperPlaneData = { name: string; email: string; message: string; website?: string };
 
 export type PaperPlaneProps = {
   /** who the letter is addressed to */
@@ -789,7 +789,7 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
 
 /* ── component ─────────────────────────────────────────────────────────── */
 
-type Phase = "write" | "folding" | "sent";
+type Phase = "write" | "sending" | "folding" | "sent";
 
 export function PaperPlane({
   to = "Kenneth",
@@ -807,6 +807,7 @@ export function PaperPlane({
     name: "",
     email: "",
     message: "",
+    website: "",
   } as PaperPlaneData);
   const [err, setErr] = React.useState("");
   const [shake, setShake] = React.useState(0);
@@ -832,10 +833,20 @@ export function PaperPlane({
       setErr("La prise de contact n’est pas configurée. Utilisez l’adresse e-mail affichée sur la page.");
       return;
     }
+    if (data.website?.trim()) {
+      setPhase("sent");
+      return;
+    }
+    setPhase("sending");
     try {
       await onSubmit(data);
-    } catch {
-      setErr("Impossible d’ouvrir votre messagerie. Réessayez ou utilisez l’adresse e-mail affichée sur la page.");
+    } catch (error) {
+      setPhase("write");
+      setErr(
+        error instanceof Error
+          ? error.message
+          : "Impossible d'envoyer le message. Réessayez ou utilisez l'adresse e-mail affichée sur la page."
+      );
       return;
     }
     const card = cardRef.current;
@@ -867,7 +878,7 @@ export function PaperPlane({
   };
 
   const reset = () => {
-    setData({ name: data.name, email: data.email, message: "" });
+    setData({ name: data.name, email: data.email, message: "", website: "" });
     setPhase("write");
   };
 
@@ -894,6 +905,7 @@ export function PaperPlane({
 .${sc2} .pp-msg{all:unset;box-sizing:border-box;display:block;width:100%;flex:1;min-height:0;margin-top:0;font-family:"Caveat Brush","Segoe Print",cursive;font-weight:400;font-size:clamp(20px,5.6cqw,24.5px);line-height:30px;color:#0d0f0e;resize:none;white-space:pre-wrap;overflow:auto}
 .${sc2} .pp-msg::placeholder{color:rgba(13,15,14,.35)}
 .${sc2} .pp-row{display:flex;gap:12px;margin-top:10px}
+.${sc2} .pp-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 .${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:38px;border-bottom:1.5px dashed rgba(13,15,14,.26);font-size:14px;font-weight:500;color:#0d0f0e;padding:0 2px;transition:border-color .2s}
 .${sc2} .pp-in::placeholder{color:rgba(13,15,14,.42)}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac)}
@@ -939,6 +951,18 @@ export function PaperPlane({
               <br />
               {todayFormatted}
             </div>
+            <div className="pp-honeypot" aria-hidden="true">
+              <label htmlFor={sc2 + "-website"}>Ne pas remplir ce champ</label>
+              <input
+                id={sc2 + "-website"}
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={data.website ?? ""}
+                onChange={(e) => setData({ ...data, website: e.target.value })}
+              />
+            </div>
             <div className="pp-stamp" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2 12.5L22 4l-6.5 17-4-7.5z" />
@@ -952,6 +976,7 @@ export function PaperPlane({
               className="pp-msg"
               aria-label="Votre message"
               placeholder={placeholder}
+              maxLength={6000}
               value={data.message}
               onChange={(e) => setData({ ...data, message: e.target.value })}
             />
@@ -961,6 +986,7 @@ export function PaperPlane({
                 aria-label="Votre nom"
                 placeholder="Votre nom"
                 value={data.name}
+                maxLength={120}
                 onChange={(e) => setData({ ...data, name: e.target.value })}
                 autoComplete="name"
               />
@@ -970,6 +996,7 @@ export function PaperPlane({
                 aria-label="Votre email"
                 placeholder="vous@email.com"
                 value={data.email}
+                maxLength={254}
                 onChange={(e) => setData({ ...data, email: e.target.value })}
                 autoComplete="email"
               />
@@ -981,9 +1008,9 @@ export function PaperPlane({
               <button
                 type="submit"
                 className="pp-send"
-                disabled={phase === "folding"}
+                disabled={phase === "sending" || phase === "folding"}
               >
-                Plier &amp; envoyer
+                {phase === "sending" ? "Envoi…" : "Plier &amp; envoyer"}
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
