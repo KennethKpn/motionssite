@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "../data/socials";
+import { contactResponseErrorMessage } from "../data/contact";
 import type { PaperPlaneData } from "./ui/paper-plane";
 import { SocialBrandIcon } from "./SocialBrandIcon";
 import { PaperPlane } from "./ui/paper-plane";
@@ -114,14 +115,9 @@ export function StudioContactSection({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      const result = (await response.json().catch(() => null)) as
-        | { error?: string }
-        | null;
+      const result: unknown = await response.json().catch(() => null);
       if (!response.ok) {
-        throw new Error(
-          result?.error ||
-            "Le service de contact est momentanément indisponible. Utilisez l'adresse e-mail affichée sur la page."
-        );
+        throw new Error(contactResponseErrorMessage(response.status, result));
       }
     },
     []
