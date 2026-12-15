@@ -138,9 +138,9 @@ export default async function handler(
       const providerMessage =
         typeof providerError?.message === "string"
           ? providerError.message
-              .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, "[email]")
+              .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email]")
               .replace(/(?:xkeysib|xsmtpsib)-[A-Za-z0-9_-]+/gi, "[redacted]")
-              .replace(/[\\r\\n\\t]+/g, " ")
+              .replace(/[\r\n\t]+/g, " ")
               .slice(0, 240)
           : undefined;
 
