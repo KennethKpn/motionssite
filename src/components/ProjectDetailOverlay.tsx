@@ -124,13 +124,64 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
 
   useEffect(() => {
     if (!project) return;
+
+    const dialog = pageRef.current;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const getFocusableElements = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(focusableSelector) ?? []
+      ).filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          !element.closest('[aria-hidden="true"]')
+      );
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const first = getFocusableElements()[0];
+      (first ?? dialog)?.focus();
+    });
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault();
         onClose();
+        return;
+      }
+
+      if (e.key !== 'Tab') return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        e.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey && (active === first || !dialog?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog?.contains(active))) {
+        e.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener('keydown', onKey);
+      if (previousFocus?.isConnected) previousFocus.focus();
+    };
   }, [project, onClose]);
 
   if (!project) return null;
@@ -161,7 +212,10 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
         id="gallery-page"
         ref={pageRef}
         className="g-page is-open"
-        aria-label={`Détail du projet ${project.title}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gallery-page-title"
+        tabIndex={-1}
       >
         <div className="g-page-top-bar">
           <button
@@ -258,13 +312,16 @@ export const ProjectDetailOverlay: React.FC<ProjectDetailOverlayProps> = ({
           </div>
 
           <div className={`g-page-right ${detailsReady ? 'is-visible' : ''}`}>
-            <h1>{project.title}</h1>
+            <h1 id="gallery-page-title">{project.title}</h1>
             <div className="g-page-artist">{project.role}</div>
             <p className="g-page-desc">{project.description}</p>
 
-            <div className="g-page-metric">
-              <strong>{project.metricValue}</strong>
-              <span>{project.metricLabel}</span>
+            <div
+              className="g-page-metric"
+              aria-label={`Focus technique : ${project.focusTag} — ${project.focusLabel}`}
+            >
+              <strong>{project.focusTag}</strong>
+              <span>{project.focusLabel}</span>
             </div>
             <div className="g-page-tax">
               Stack principale : {project.stackLabel} · Réalisé par Kenneth KPANOU ({project.year}).

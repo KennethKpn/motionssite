@@ -15,8 +15,8 @@ import GlassFolder, {
  * on the mint-to-studio-forest canvas, while replacing the spinning 3D helix
  * with 3 aligned frosted-glass folders pulled upward into focus:
  *   1. Réalisations
- *   2. Certifications
- *   3. Accomplissements (hackathons, conférences, concours, réunions)
+ *   2. Domaines techniques
+ *   3. Hackathons & expériences
  */
 
 export interface HelixRibbonHeroProps {
@@ -35,7 +35,7 @@ export interface HelixRibbonHeroProps {
   className?: string;
 }
 
-type ArchiveCategory = "realisations" | "certifications" | "accomplissements";
+type ArchiveCategory = "realisations" | "domaines-techniques" | "experiences";
 
 interface ArchiveDetailItem {
   id: string;
@@ -105,77 +105,75 @@ function realizationToDetail(r: Realization): ArchiveDetailItem {
     summary: r.summary,
     description: r.description,
     highlights: [
-      { label: "Indicateur clé", value: `${r.metricValue} — ${r.metricLabel}` },
+      { label: "Focus technique", value: `${r.focusTag} — ${r.focusLabel}` },
       { label: "Axes majeurs", value: r.focusOptions.join(" · ") },
       { label: "Livrables", value: r.deliveryOptions.join(" · ") },
     ],
-    image:
-      typeof document !== "undefined" ? getProjectWarpCardDataUrl(r) : undefined,
     videoUrl: r.videoUrl,
     href: r.repoUrl,
     hrefLabel: "Voir le dépôt GitHub",
   };
 }
 
-const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
+const TECHNICAL_DOMAINS_ITEMS: ArchiveDetailItem[] = [
   {
-    id: "cert-frontend-ts",
-    category: "certifications",
-    categoryLabel: "CERTIFICATION · INGÉNIERIE",
+    id: "tech-frontend-ts",
+    category: "domaines-techniques",
+    categoryLabel: "DOMAINE TECHNIQUE · INGÉNIERIE",
     title: "TypeScript & Architecture UI",
     subtitle: "Typage strict, Design Systems & composants réutilisables",
-    meta: "FRONTEND ENGINEERING · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Conception d'interfaces typées bout-en-bout, schémas de validation et bibliothèques de primitives accessibles.",
+      "Conception d'interfaces typées bout-en-bout, schémas de validation et composants réutilisables.",
     description:
       "Validation pratique autour de l'architecture React 19 + TypeScript strict : inférence avancée, contrats d'API front/back, tokens CSS sémantiques et structuration de Design Systems maintenables en équipe.",
     highlights: [
-      { label: "Focus", value: "TypeScript 5+ · Generics & Discriminated Unions" },
-      { label: "UI Systems", value: "Design Tokens · Composants Polymorphes" },
-      { label: "Application", value: "KpnUI System, Marsal Technologies, DevConnect" },
+      { label: "Pratique", value: "TypeScript · Types utilitaires · Schémas" },
+      { label: "Interface", value: "Design tokens · Composants réutilisables" },
+      { label: "Application", value: "Portfolio, interfaces et composants UI" },
     ],
   },
   {
-    id: "cert-react-motion",
-    category: "certifications",
-    categoryLabel: "CERTIFICATION · MOTION & RENDU",
-    title: "React Avancé & Motion 60 FPS",
+    id: "tech-react-motion",
+    category: "domaines-techniques",
+    categoryLabel: "DOMAINE TECHNIQUE · MOTION & RENDU",
+    title: "React & Motion Web",
     subtitle: "Web Animations API, Scroll-Driven Choreography & Performance",
-    meta: "PERFORMANCE WEB · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Orchestration d'animations GPU fluides sans blocage du thread principal et rendu Canvas/Three.js optimisé.",
+      "Animations au défilement avec Web Animations API, GSAP et éléments de rendu Canvas/Three.js.",
     description:
-      "Maîtrise des mécaniques de rendu navigateur (Composite vs Layout), découplage des boucles rAF hors du cycle React et scénographie d'interactions au défilement respectant prefers-reduced-motion.",
+      "Mise en scène d'interactions au défilement, utilisation de requestAnimationFrame et prise en compte de prefers-reduced-motion.",
     highlights: [
-      { label: "Moteur", value: "WAAPI · requestAnimationFrame · Three.js" },
-      { label: "Fluidité", value: "Transforms GPU & zéro layout thrashing" },
-      { label: "Application", value: "IconLabs Studio, PulseMetrics Canvas" },
+      { label: "Outils", value: "WAAPI · GSAP · Three.js" },
+      { label: "Rendu", value: "Transforms CSS · requestAnimationFrame" },
+      { label: "Application", value: "Animations web et visualisation Canvas" },
     ],
   },
   {
-    id: "cert-a11y-wcag",
-    category: "certifications",
-    categoryLabel: "CERTIFICATION · QUALITÉ WEB",
-    title: "Accessibilité & Qualité WCAG 2.2",
-    subtitle: "Sémantique HTML, navigation clavier & contrastes AA/AAA",
-    meta: "OPQUAST / A11Y · 2024",
+    id: "tech-a11y-web",
+    category: "domaines-techniques",
+    categoryLabel: "DOMAINE TECHNIQUE · QUALITÉ WEB",
+    title: "Accessibilité web & navigation clavier",
+    subtitle: "Sémantique HTML, focus visible & gestion des modales",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
-      "Standards d'ergonomie clavier, focus traps propres sur modales/tiroirs et lisibilité universelle.",
+      "Pratiques d'accessibilité appliquées aux composants : sémantique HTML, états de focus et interactions clavier.",
     description:
-      "Intégration systématique de l'accessibilité dès la maquette : attributs ARIA rigoureux, gestion d'inertie sur contenus masqués, raccourcis clavier complets et ratios de contraste validés.",
+      "Travail sur la sémantique HTML, les libellés ARIA, les états de focus et la restitution du focus lors des interactions et ouvertures de modales. Les niveaux de conformité restent à auditer.",
     highlights: [
-      { label: "Normes", value: "WCAG 2.2 AA · Bonnes pratiques Opquast" },
-      { label: "Ergonomie", value: "Roving tabindex · Escape & Focus restoration" },
-      { label: "Application", value: "Composants interactifs & portails académiques" },
+      { label: "Repères", value: "Sémantique HTML · Attributs ARIA" },
+      { label: "Interactions", value: "Navigation clavier · Focus visible" },
+      { label: "Application", value: "Composants et interfaces interactives" },
     ],
   },
   {
-    id: "cert-pg-supabase",
-    category: "certifications",
-    categoryLabel: "CERTIFICATION · BACKEND & DATA",
+    id: "tech-pg-supabase",
+    category: "domaines-techniques",
+    categoryLabel: "DOMAINE TECHNIQUE · BACKEND & DATA",
     title: "PostgreSQL, RLS & Architectures Full-Stack",
     subtitle: "Modélisation relationnelle, sécurité par lignes & APIs Node.js",
-    meta: "DATA & SÉCURITÉ · 2025",
+    meta: "PRATIQUE TECHNIQUE",
     summary:
       "Conception de schémas PostgreSQL/Drizzle sécurisés par Row-Level Security et webhooks idempotents.",
     description:
@@ -188,88 +186,54 @@ const CERTIFICATIONS_ITEMS: ArchiveDetailItem[] = [
   },
 ];
 
-const ACCOMPLISHMENTS_ITEMS: ArchiveDetailItem[] = [
+const HACKATHON_EXPERIENCE_ITEMS: ArchiveDetailItem[] = [
   {
-    id: "acc-hackathon-benin",
-    category: "accomplissements",
-    categoryLabel: "HACKATHON · PROTOTYPAGE RAPIDE",
-    title: "Hackathon Innovation Digitale",
-    subtitle: "Conception d'un prototype IoT & PWA résiliente en 48 heures",
-    meta: "HACKATHON · COTONOU 2025",
+    id: "experience-epitnet-2026",
+    category: "experiences",
+    categoryLabel: "HACKATHON · EPITNET 2026",
+    title: "Générateur de sites web par IA",
+    subtitle: "Participant · Hackathon EPITNET 2026",
+    meta: "ITNET Technologies · 3 journées · 2026",
     summary:
-      "Sprint produit de 48h : architecture temps réel, interface terrain offline-first et soutenance devant jury technique.",
+      "Prototype de génération de sites web à partir d'un formulaire, d'un modèle et de contenus personnalisés.",
     description:
-      "Coordination technique du front React et de la synchronisation hors-ligne pendant un marathon de création à Cotonou : de la validation du besoin terrain jusqu'à la démo fonctionnelle en conditions réelles.",
+      "Le projet associait un orchestrateur NestJS à l'API Gemini pour traiter le formulaire client, sélectionner un modèle et injecter les contenus et couleurs. L'interface React / Next.js comprenait un éditeur de code Monaco et un parcours de déploiement en un clic.",
     highlights: [
-      { label: "Format", value: "Sprint intensif 48h en équipe pluridisciplinaire" },
-      { label: "Contribution", value: "Architecture UI · Synchronisation Offline & Pitch" },
-      { label: "Retombée", value: "Base fonctionnelle reprise sur AgriTrack IoT" },
+      { label: "Rôle", value: "Participant · Hackathon EPITNET 2026" },
+      { label: "Architecture", value: "NestJS · API Gemini · React / Next.js" },
+      { label: "Fonctionnalités", value: "Sélection de modèle · Injection de contenu · Éditeur Monaco · Déploiement" },
     ],
   },
   {
-    id: "acc-conference-web3d",
-    category: "accomplissements",
-    categoryLabel: "CONFÉRENCE · PARTAGE TECHNIQUE",
-    title: "Conférence Interfaces Web & 3D",
-    subtitle: "Retour d'expérience sur le Design Engineering et le mouvement sur le web",
-    meta: "CONFÉRENCE · SPEAKER 2025",
+    id: "experience-cadev-devconnect-2026",
+    category: "experiences",
+    categoryLabel: "CONCOURS · CADEV 2026",
+    title: "Devconnect",
+    subtitle: "Chef d'équipe · Équipe 7",
+    meta: "Coupe d'Afrique des Développeurs · Systalink · 2026",
     summary:
-      "Présentation devant développeurs et designers sur l'équilibre entre créativité 3D et performance 4G mobile.",
+      "Projet web présenté et soumis dans le cadre de la Coupe d'Afrique des Développeurs 2026.",
     description:
-      "Intervention consacrée aux architectures hybrides HTML/Canvas/Three.js en contexte ouest-africain : comment livrer des expériences visuelles mémorables tout en gardant un chargement léger sur mobile.",
+      "Kenneth a représenté l'Équipe 7 en qualité de chef d'équipe. Le projet Devconnect a été soumis à la CADEV 2026, organisée par Systalink. Cette fiche décrit la participation et le rôle documentés, sans revendiquer de classement ou de prix.",
     highlights: [
-      { label: "Thème", value: "Scénographie web fluide & poids d'actifs maîtrisé" },
-      { label: "Public", value: "Développeurs Front, Designers UI & Étudiants" },
-      { label: "Supports", value: "Démos live Marsal & IconLabs Studio" },
-    ],
-  },
-  {
-    id: "acc-concours-solutions",
-    category: "accomplissements",
-    categoryLabel: "CONCOURS · PRODUIT NUMÉRIQUE",
-    title: "Concours Solutions Numériques",
-    subtitle: "Finaliste avec une plateforme d'entraide et de paiement unifiée",
-    meta: "CONCOURS · FINALISTE 2024",
-    summary:
-      "Sélection en finale grâce à l'exécution produit, la clarté du parcours utilisateur et la robustesse technique.",
-    description:
-      "Évaluation par un jury d'ingénieurs et d'entrepreneurs sur la faisabilité technique, la sécurité des flux et la qualité de l'expérience utilisateur pour les marchands et développeurs locaux.",
-    highlights: [
-      { label: "Distinction", value: "Projet finaliste — Catégorie Plateformes Web" },
-      { label: "Critères", value: "UX/UI, fiabilité API & impact écosystème" },
-      { label: "Livrables", value: "Dossier d'architecture & démonstration interactive" },
-    ],
-  },
-  {
-    id: "acc-reunions-communaute",
-    category: "accomplissements",
-    categoryLabel: "RÉUNIONS & COMMUNAUTÉ TECH",
-    title: "Rencontres Dev & Tables Rondes",
-    subtitle: "Animation d'ateliers React/TypeScript, revues de code & mentorat",
-    meta: "RÉUNIONS TECH · 2024–2026",
-    summary:
-      "Participation active aux réunions de communauté technique, revues d'architecture et sessions d'entraide à Cotonou.",
-    description:
-      "Organisation et participation régulière aux rencontres locales autour du développement web moderne : ateliers pratiques de débogage, retours UX sur projets juniors et échanges sur l'écosystème open-source.",
-    highlights: [
-      { label: "Format", value: "Meetups mensuels, code reviews & mentorat" },
-      { label: "Sujets", value: "React 19, TypeScript, Supabase & Accessibilité" },
-      { label: "Écosystème", value: "Lié à l'initiative communautaire DevConnect" },
+      { label: "Rôle", value: "Chef d'équipe" },
+      { label: "Équipe", value: "Équipe 7" },
+      { label: "Projet", value: "Devconnect · Projet soumis à la CADEV 2026" },
     ],
   },
 ];
 
 const FOLDER_RECIPES: {
-  certifications: {
+  technicalDomains: {
     art: Parameters<typeof GlassFolder>[0]["art"];
     files: FolderFile[];
   };
-  accomplissements: {
+  experiences: {
     art: Parameters<typeof GlassFolder>[0]["art"];
     files: FolderFile[];
   };
 } = {
-  certifications: {
+  technicalDomains: {
     art: {
       style: "marble",
       colors: [
@@ -289,70 +253,60 @@ const FOLDER_RECIPES: {
     },
     files: [
       {
-        id: "cert-pg-supabase",
+        id: "tech-pg-supabase",
         name: "PostgreSQL & RLS",
-        meta: "Data · 2025",
+        meta: "PostgreSQL",
         art: "dusk",
       },
       {
-        id: "cert-a11y-wcag",
-        name: "Accessibilité WCAG 2.2",
-        meta: "Opquast · 2024",
+        id: "tech-a11y-web",
+        name: "Accessibilité web",
+        meta: "Clavier & sémantique",
       },
       {
-        id: "cert-react-motion",
-        name: "React & Motion 60FPS",
-        meta: "WAAPI · 2025",
+        id: "tech-react-motion",
+        name: "React & Motion Web",
+        meta: "Motion Web",
         art: "glacier",
       },
       {
-        id: "cert-frontend-ts",
+        id: "tech-frontend-ts",
         name: "TypeScript & UI Sys.",
-        meta: "Frontend · 2025",
+        meta: "TypeScript",
         art: "aurora",
       },
     ],
   },
-  accomplissements: {
+  experiences: {
     art: {
       style: "streak",
       colors: [
-        "#0b2f20",
-        "#1a5a40",
-        "#52b287",
-        "#e9cf87",
-        "#f4f1ea",
-        "#b4462f",
+        "#10151c",
+        "#26344b",
+        "#55718e",
+        "#543c2c",
+        "#b56f3f",
+        "#e6b86a",
+        "#f4e5c7",
       ],
       scale: 0.72,
-      warp: 1.9,
-      angle: -0.52,
-      gloss: 0.28,
-      veins: 0.14,
+      warp: 1.8,
+      angle: -0.34,
+      gloss: 0.3,
+      veins: 0.12,
     },
     files: [
       {
-        id: "acc-reunions-communaute",
-        name: "Rencontres Dev & Tech",
-        meta: "Réunions · 24–26",
-      },
-      {
-        id: "acc-concours-solutions",
-        name: "Concours Solutions",
-        meta: "Finaliste · 2024",
-        art: "dusk",
-      },
-      {
-        id: "acc-conference-web3d",
-        name: "Conférence Web & 3D",
-        meta: "Speaker · 2025",
+        id: "experience-epitnet-2026",
+        name: "EPITNET · Générateur IA",
+        meta: "Hackathon · 2026",
         art: "aurora",
       },
       {
-        id: "acc-hackathon-benin",
-        name: "Hackathon Innovation",
-        meta: "48h IoT · 2025",
-        art: "ember",
+        id: "experience-cadev-devconnect-2026",
+        name: "CADEV · Devconnect",
+        meta: "Chef d'équipe · Équipe 7",
+        art: "dusk",
       },
     ],
   },
@@ -444,7 +398,7 @@ export default function HelixRibbonHero({
   portrait = "/assets/personalized/hero-cutout.png",
   portraitAlt = "Portrait de Kenneth KPANOU",
   count = "( 03 dossiers · archives )",
-  bio = "Kenneth KPANOU conçoit des interfaces, architectures full-stack et expériences interactives — explorez ses réalisations, certifications et accomplissements.",
+  bio = "Kenneth KPANOU conçoit des interfaces et des produits full-stack — explorez ses réalisations, ses domaines techniques et ses expériences collectives.",
   scrollHint = "Faites défiler ↓",
   autoPlay = false,
   fontHref = null,
@@ -460,6 +414,8 @@ export default function HelixRibbonHero({
   const footRef = React.useRef<HTMLDivElement | null>(null);
   const foldersLayerRef = React.useRef<HTMLDivElement | null>(null);
   const foldersHeadRef = React.useRef<HTMLDivElement | null>(null);
+  const modalRef = React.useRef<HTMLDivElement | null>(null);
+  const modalReturnFocusRef = React.useRef<HTMLElement | null>(null);
   const folderSlot0Ref = React.useRef<HTMLDivElement | null>(null);
   const folderSlot1Ref = React.useRef<HTMLDivElement | null>(null);
   const folderSlot2Ref = React.useRef<HTMLDivElement | null>(null);
@@ -522,15 +478,63 @@ export default function HelixRibbonHero({
     };
   }, []);
 
-  // Close modal on Escape
+  // Keep keyboard focus inside the archive dialog and return it to the
+  // originating folder control when the dialog closes.
+  const isModalOpen = modalState !== null;
   React.useEffect(() => {
-    if (!modalState) return;
+    if (!isModalOpen) return;
+
+    const dialog = modalRef.current;
+    const selector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusableElements = () =>
+      Array.from(dialog?.querySelectorAll<HTMLElement>(selector) ?? []).filter(
+        (element) =>
+          element.getClientRects().length > 0 &&
+          !element.closest('[aria-hidden="true"]')
+      );
+
+    const focusFrame = window.requestAnimationFrame(() => {
+      const first = getFocusableElements()[0];
+      (first ?? dialog)?.focus();
+    });
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setModalState(null);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setModalState(null);
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const focusable = getFocusableElements();
+      if (!focusable.length) {
+        e.preventDefault();
+        dialog?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dialog?.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !dialog?.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [modalState]);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", onKey);
+      const returnTarget = modalReturnFocusRef.current;
+      modalReturnFocusRef.current = null;
+      if (returnTarget?.isConnected) returnTarget.focus();
+    };
+  }, [isModalOpen]);
 
   React.useEffect(() => {
     const root = rootRef.current;
@@ -633,16 +637,19 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      // Compute folder dimensions so all 3 folders align cleanly on 1 horizontal row on >=760px
+      // On mobile, show two folders on the first row and center the third below.
+      // On desktop, size all three to fit on one row without horizontal overflow.
       if (mobile) {
-        const mw = Math.max(190, Math.min(250, Math.floor((W - 2 * g - 20) / 2)));
+        const mobileGap = 18;
+        const availableWidth = W - 2 * g;
+        const mw = Math.max(124, Math.min(250, Math.floor((availableWidth - mobileGap) / 2)));
         setFolderWidth(mw);
-        setFolderGap(18);
+        setFolderGap(mobileGap);
       } else {
-        const rowGap = Math.round(Math.min(44, Math.max(18, W * 0.025)));
-        const maxByWidth = Math.floor((W - 2 * g - 2 * rowGap) / 3);
-        const maxByHeight = Math.floor((H - 220) * 0.72);
-        const fw = Math.max(196, Math.min(312, maxByWidth, maxByHeight));
+        const rowGap = Math.round(Math.min(38, Math.max(16, W * 0.02)));
+        const maxByWidth = Math.floor((W - 2 * g - rowGap * 2) / 3);
+        const maxByHeight = Math.floor((H - 220) * 0.68);
+        const fw = Math.max(172, Math.min(312, maxByWidth, maxByHeight));
         setFolderWidth(fw);
         setFolderGap(rowGap);
       }
@@ -810,12 +817,19 @@ export default function HelixRibbonHero({
   const restWords = greeting.slice(firstWord.length);
 
   const openModalForId = (category: ArchiveCategory, id?: string, fallbackIdx = 0) => {
+    if (
+      !modalReturnFocusRef.current &&
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+    ) {
+      modalReturnFocusRef.current = document.activeElement;
+    }
     const list =
       category === "realisations"
         ? realizationDetails
-        : category === "certifications"
-        ? CERTIFICATIONS_ITEMS
-        : ACCOMPLISHMENTS_ITEMS;
+        : category === "domaines-techniques"
+          ? TECHNICAL_DOMAINS_ITEMS
+          : HACKATHON_EXPERIENCE_ITEMS;
     if (!list.length) return;
     const found = id ? list.findIndex((item) => item.id === id) : -1;
     setModalState({
@@ -827,14 +841,31 @@ export default function HelixRibbonHero({
   const activeList: ArchiveDetailItem[] = modalState
     ? modalState.category === "realisations"
       ? realizationDetails
-      : modalState.category === "certifications"
-      ? CERTIFICATIONS_ITEMS
-      : ACCOMPLISHMENTS_ITEMS
+      : modalState.category === "domaines-techniques"
+        ? TECHNICAL_DOMAINS_ITEMS
+        : HACKATHON_EXPERIENCE_ITEMS
     : [];
-  const activeItem =
+  const selectedItem =
     modalState && activeList.length
       ? activeList[modalState.index % activeList.length]
       : null;
+
+  // Detail artwork is generated only when that project is opened, not for all
+  // nine project records during initial mount.
+  const activeItem = selectedItem
+    ? selectedItem.category === "realisations" && !selectedItem.image
+      ? {
+          ...selectedItem,
+          image:
+            typeof document !== "undefined"
+              ? getProjectWarpCardDataUrl(
+                  REALIZATIONS.find((r) => `real-${r.slug}` === selectedItem.id) ??
+                    REALIZATIONS[0]
+                )
+              : undefined,
+        }
+      : selectedItem
+    : null;
 
   return (
     <section
@@ -892,7 +923,7 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        {/* 3 Aligned Glass Folders Pulled Upward Into Focus */}
+        {/* 2 Aligned Glass Folders Pulled Upward Into Focus */}
         <div
           ref={foldersLayerRef}
           className="hrh-folders-layer"
@@ -925,7 +956,7 @@ export default function HelixRibbonHero({
             >
               <GlassFolder
                 label="Réalisations"
-                meta="9 projets livrés"
+                meta="9 projets présentés"
                 tone="light"
                 art="verdant"
                 seed={7}
@@ -941,7 +972,7 @@ export default function HelixRibbonHero({
                 }
                 menu={[
                   {
-                    label: "Parcourir les 9 projets",
+                    label: "Parcourir les 9 projets présentés",
                     onSelect: () => openModalForId("realisations", "real-marsal"),
                   },
                   {
@@ -960,7 +991,7 @@ export default function HelixRibbonHero({
               </span>
             </div>
 
-            {/* Dossier 2 : Certifications */}
+            {/* Dossier 2 : Domaines techniques */}
             <div
               ref={folderSlot1Ref}
               className="hrh-folder-slot"
@@ -969,10 +1000,10 @@ export default function HelixRibbonHero({
               style={{ opacity: 0 }}
             >
               <GlassFolder
-                label="Certifications"
-                meta="4 certificats"
+                label="Domaines techniques"
+                meta="4 domaines"
                 tone="dark"
-                art={FOLDER_RECIPES.certifications.art as FolderArt}
+                art={FOLDER_RECIPES.technicalDomains.art as FolderArt}
                 seed={19}
                 width={folderWidth}
                 appear={false}
@@ -980,30 +1011,30 @@ export default function HelixRibbonHero({
                 labelPlacement="top-left"
                 open={activeFolder === 1}
                 onOpenChange={(next) => setActiveFolder(next ? 1 : null)}
-                files={FOLDER_RECIPES.certifications.files}
+                files={FOLDER_RECIPES.technicalDomains.files}
                 onFileSelect={(file, idx) =>
-                  openModalForId("certifications", file.id, idx)
+                  openModalForId("domaines-techniques", file.id, idx)
                 }
                 menu={[
                   {
-                    label: "Inspecter les certificats",
+                    label: "Explorer les domaines",
                     onSelect: () =>
-                      openModalForId("certifications", "cert-frontend-ts"),
+                      openModalForId("domaines-techniques", "tech-frontend-ts"),
                   },
                   {
-                    label: "Focus Accessibilité WCAG",
+                    label: "Focus accessibilité web",
                     onSelect: () =>
-                      openModalForId("certifications", "cert-a11y-wcag"),
+                      openModalForId("domaines-techniques", "tech-a11y-web"),
                   },
                 ]}
               />
               <span className="hrh-folder-caption">
                 <span className="hrh-folder-dot" aria-hidden="true" />
-                02 · TypeScript, React, WCAG &amp; Data
+                02 · TypeScript, React, motion &amp; data
               </span>
             </div>
 
-            {/* Dossier 3 : Accomplissements */}
+            {/* Dossier 3 : Hackathons & expériences */}
             <div
               ref={folderSlot2Ref}
               className="hrh-folder-slot"
@@ -1012,39 +1043,40 @@ export default function HelixRibbonHero({
               style={{ opacity: 0 }}
             >
               <GlassFolder
-                label="Accomplissements"
-                meta="Hackathons & confs"
+                label="Hackathons & expériences"
+                meta="2 expériences documentées"
                 tone="light"
-                art={FOLDER_RECIPES.accomplissements.art as FolderArt}
-                seed={23}
+                art={FOLDER_RECIPES.experiences.art as FolderArt}
+                seed={31}
                 width={folderWidth}
                 appear={false}
                 action="more"
-                labelPlacement="top-right"
+                labelPlacement="bottom-left"
                 open={activeFolder === 2}
                 onOpenChange={(next) => setActiveFolder(next ? 2 : null)}
-                files={FOLDER_RECIPES.accomplissements.files}
+                files={FOLDER_RECIPES.experiences.files}
                 onFileSelect={(file, idx) =>
-                  openModalForId("accomplissements", file.id, idx)
+                  openModalForId("experiences", file.id, idx)
                 }
                 menu={[
                   {
-                    label: "Hackathons & Concours",
+                    label: "Hackathon EPITNET 2026",
                     onSelect: () =>
-                      openModalForId("accomplissements", "acc-hackathon-benin"),
+                      openModalForId("experiences", "experience-epitnet-2026"),
                   },
                   {
-                    label: "Conférences & Réunions",
+                    label: "CADEV 2026 · Devconnect",
                     onSelect: () =>
-                      openModalForId("accomplissements", "acc-conference-web3d"),
+                      openModalForId("experiences", "experience-cadev-devconnect-2026"),
                   },
                 ]}
               />
               <span className="hrh-folder-caption">
                 <span className="hrh-folder-dot" aria-hidden="true" />
-                03 · Hackathons, conférences &amp; concours
+                03 · Hackathons, concours &amp; projets d'équipe
               </span>
             </div>
+
           </div>
         </div>
 
@@ -1057,10 +1089,12 @@ export default function HelixRibbonHero({
       {/* Archival Detail Preview Modal when selecting any sheet inside a folder */}
       {modalState && activeItem && (
         <div
+          ref={modalRef}
           className="hrh-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="hrh-modal-title"
+          tabIndex={-1}
           onClick={(e) => {
             if (e.target === e.currentTarget) setModalState(null);
           }}

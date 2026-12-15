@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { CONTACT_EMAIL, SOCIAL_LINKS } from "../data/socials";
+import { contactResponseErrorMessage } from "../data/contact";
+import type { PaperPlaneData } from "./ui/paper-plane";
 import { SocialBrandIcon } from "./SocialBrandIcon";
 import { PaperPlane } from "./ui/paper-plane";
 import {
@@ -102,6 +104,21 @@ export function StudioContactSection({
       }
 
       return tEnd;
+    },
+    []
+  );
+
+  const handlePaperPlaneSubmit = React.useCallback(
+    async (data: PaperPlaneData) => {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(contactResponseErrorMessage(response.status, result));
+      }
     },
     []
   );
@@ -228,8 +245,8 @@ export function StudioContactSection({
                 </div>
               </div>
               <p className="sc-ct-note">
-                Écrivez directement votre lettre ci-contre : elle se plie en
-                avion de papier et s&apos;envole vers ma boîte de réception.
+                Votre message est transmis directement depuis ce formulaire.
+                Votre adresse e-mail sera utilisée uniquement pour vous répondre.
               </p>
             </div>
 
@@ -240,6 +257,9 @@ export function StudioContactSection({
                     to="Kenneth"
                     accent="#b4462f"
                     watermark={false}
+                    onSubmit={handlePaperPlaneSubmit}
+                    sentTitle="Message transmis"
+                    sentMessage="Merci pour votre message. Il a bien été transmis ; Kenneth pourra vous répondre à l'adresse indiquée."
                   />
                   <b className="ab-tag" aria-hidden="true">
                     avion-papier.form

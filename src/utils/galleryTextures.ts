@@ -234,13 +234,13 @@ export function paintProjectPoster(
       ctx.fillText('Demander un devis', 98, 341);
     }
 
-    // Bottom metrics strip inside poster
+    // Bottom project-focus strip inside poster
     ctx.fillStyle = '#0E5A8A';
     roundRect(ctx, 56, 428, 148, 48, 8);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '500 12.5px "IBM Plex Mono", monospace';
-    ctx.fillText('28 PRODUITS', 70, 449);
+    ctx.fillText('CATALOGUE', 70, 449);
     ctx.font = '600 13.5px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Serrures & CCTV', 70, 467);
 
@@ -313,13 +313,13 @@ export function paintProjectPoster(
       ctx.fillText('Collection Orca', 102, 351);
     }
 
-    // Bottom metrics strip inside poster
+    // Bottom project-focus strip inside poster
     ctx.fillStyle = '#23322D';
     roundRect(ctx, 56, 428, 148, 48, 8);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '500 12.5px "IBM Plex Mono", monospace';
-    ctx.fillText('350+ PIÈCES', 70, 449);
+    ctx.fillText('MOBILIER', 70, 449);
     ctx.font = '600 13.5px "Plus Jakarta Sans", sans-serif';
     ctx.fillText('Mobilier & Déco', 70, 467);
 
@@ -424,7 +424,7 @@ export function paintProjectPoster(
       }
     }
 
-    // Bottom metrics strip inside poster
+    // Bottom project-focus strip inside poster
     ctx.fillStyle = '#2563EB';
     roundRect(ctx, 56, 428, 148, 48, 8);
     ctx.fill();
@@ -517,10 +517,10 @@ export function paintProjectPoster(
 
       ctx.fillStyle = palette.accent;
       ctx.font = '600 38px "Oswald", sans-serif';
-      ctx.fillText(project.metricValue, frameX + 64, frameY + 145);
+      ctx.fillText(project.focusTag, frameX + 64, frameY + 145);
       ctx.fillStyle = palette.ink;
       ctx.font = '400 13px "IBM Plex Mono", monospace';
-      ctx.fillText(project.metricLabel.slice(0, 22), frameX + 64, frameY + 174);
+      ctx.fillText(project.focusLabel.slice(0, 22), frameX + 64, frameY + 174);
 
       ctx.strokeStyle = palette.accent;
       ctx.lineWidth = 4;
@@ -562,17 +562,17 @@ export function paintProjectPoster(
   ctx.fillStyle = 'rgba(58, 53, 80, 0.85)';
   ctx.fillText(project.role, 40, 608, W - 80);
 
-  // Metric + stack footer
+  // Project focus + stack footer
   ctx.fillStyle = 'rgba(58, 53, 80, 0.16)';
   ctx.fillRect(40, 640, W - 80, 1.5);
 
   ctx.fillStyle = palette.accent;
   ctx.font = '600 28px "Oswald", sans-serif';
-  ctx.fillText(project.metricValue, 40, 688);
+  ctx.fillText(project.focusTag, 40, 688);
 
   ctx.fillStyle = 'rgba(58, 53, 80, 0.65)';
   ctx.font = '400 16px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillText(project.metricLabel, 40, 718, 255);
+  ctx.fillText(project.focusLabel, 40, 718, 255);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = palette.ink;
@@ -757,11 +757,11 @@ export function paintProjectWarpCard(
   // Metric spotlight pill-free stat block
   ctx.fillStyle = palette.accent;
   ctx.font = '600 66px "Oswald", sans-serif';
-  ctx.fillText(project.metricValue, pad + 56, pad + 356, 360);
+  ctx.fillText(project.focusTag, pad + 56, pad + 356, 360);
 
   ctx.fillStyle = 'rgba(16, 16, 24, 0.68)';
   ctx.font = '400 16px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.fillText(project.metricLabel, pad + 56, pad + 392, 400);
+  ctx.fillText(project.focusLabel, pad + 56, pad + 392, 400);
 
   // Stack strip at bottom left
   ctx.fillStyle = palette.ink;

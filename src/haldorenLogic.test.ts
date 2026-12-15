@@ -5,6 +5,8 @@ import {
   computeHeroFit,
   computeDivePlaybackRate,
   computeDiveChoreography,
+  normalizeWheelDelta,
+  computeProgressSmoothingFactor,
   nextCaseIndex,
   advanceCaseOrExit,
   prevCaseAction,
@@ -112,4 +114,35 @@ test('scroll-synchronized choreography runs cleanly across 0%, 20%, 40%, 60%, 80
 
   assert.equal(computeDiveChoreography(-0.5).progress, 0);
   assert.equal(computeDiveChoreography(2.0).progress, 1);
+});
+
+
+test('wheel delta normalization handles pixel, line and page modes', () => {
+  assert.equal(normalizeWheelDelta(12, 0, 900), 12);
+  assert.equal(normalizeWheelDelta(3, 1, 900), 48);
+  assert.equal(normalizeWheelDelta(1, 2, 900), 900);
+  assert.equal(normalizeWheelDelta(Number.NaN, 0, 900), 0);
+});
+
+test('scroll smoothing is time-based and stable across common refresh rates', () => {
+  const simulateOneSecond = (fps: number) => {
+    const dt = 1000 / fps;
+    let progress = 0;
+    for (let frame = 0; frame < fps; frame += 1) {
+      const factor = computeProgressSmoothingFactor(dt);
+      progress += (1 - progress) * factor;
+    }
+    return progress;
+  };
+
+  const at30 = simulateOneSecond(30);
+  const at60 = simulateOneSecond(60);
+  const at120 = simulateOneSecond(120);
+  const expected = 1 - Math.exp(-1000 / 62);
+
+  assert.ok(Math.abs(at30 - expected) < 1e-10);
+  assert.ok(Math.abs(at60 - expected) < 1e-10);
+  assert.ok(Math.abs(at120 - expected) < 1e-10);
+  assert.equal(computeProgressSmoothingFactor(200), computeProgressSmoothingFactor(64));
+  assert.equal(computeProgressSmoothingFactor(-5), 0);
 });

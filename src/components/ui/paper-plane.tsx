@@ -19,14 +19,16 @@ const cn = (...classes: Array<string | undefined | false | null>) =>
    Falls back to a simple fade without WebGL or with reduced motion.
    ────────────────────────────────────────────────────────────────────────── */
 
-export type PaperPlaneData = { name: string; email: string; message: string };
+export type PaperPlaneData = { name: string; email: string; message: string; website?: string };
 
 export type PaperPlaneProps = {
   /** who the letter is addressed to */
   to?: string;
   onSubmit?: (data: PaperPlaneData) => void | Promise<void>;
-  /** headline on the thank-you card */
+  /** headline on the post-submit card */
   sentTitle?: string;
+  /** Honest explanation of what happened after submission. */
+  sentMessage?: string;
   placeholder?: string;
   /** colour of the send button and stamp */
   accent?: string;
@@ -787,12 +789,13 @@ function fly(rect: DOMRect, tex: HTMLCanvasElement, onDone: () => void) {
 
 /* ── component ─────────────────────────────────────────────────────────── */
 
-type Phase = "write" | "folding" | "sent";
+type Phase = "write" | "sending" | "folding" | "sent";
 
 export function PaperPlane({
   to = "Kenneth",
   onSubmit,
-  sentTitle = "Votre lettre s'est envolée",
+  sentTitle = "Brouillon prêt à envoyer",
+  sentMessage = "Votre messagerie devrait s’ouvrir avec un brouillon prérempli. Vérifiez-le, puis cliquez sur Envoyer.",
   placeholder = "Écrivez votre message — un projet, une idée, un bonjour…",
   accent = "#b4462f",
   className,
@@ -804,6 +807,7 @@ export function PaperPlane({
     name: "",
     email: "",
     message: "",
+    website: "",
   } as PaperPlaneData);
   const [err, setErr] = React.useState("");
   const [shake, setShake] = React.useState(0);
@@ -825,11 +829,30 @@ export function PaperPlane({
       return;
     }
     setErr("");
+    if (!onSubmit) {
+      setErr("La prise de contact n’est pas configurée. Utilisez l’adresse e-mail affichée sur la page.");
+      return;
+    }
+    if (data.website?.trim()) {
+      setPhase("sent");
+      return;
+    }
+    setPhase("sending");
+    try {
+      await onSubmit(data);
+    } catch (error) {
+      setPhase("write");
+      setErr(
+        error instanceof Error
+          ? error.message
+          : "Impossible d'envoyer le message. Réessayez ou utilisez l'adresse e-mail affichée sur la page."
+      );
+      return;
+    }
     const card = cardRef.current;
     const reduced = window.matchMedia?.(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    Promise.resolve(onSubmit?.(data)).catch(() => {});
     if (!card || reduced) {
       setPhase("sent");
       return;
@@ -855,7 +878,7 @@ export function PaperPlane({
   };
 
   const reset = () => {
-    setData({ name: data.name, email: data.email, message: "" });
+    setData({ name: data.name, email: data.email, message: "", website: "" });
     setPhase("write");
   };
 
@@ -882,13 +905,14 @@ export function PaperPlane({
 .${sc2} .pp-msg{all:unset;box-sizing:border-box;display:block;width:100%;flex:1;min-height:0;margin-top:0;font-family:"Caveat Brush","Segoe Print",cursive;font-weight:400;font-size:clamp(20px,5.6cqw,24.5px);line-height:30px;color:#0d0f0e;resize:none;white-space:pre-wrap;overflow:auto}
 .${sc2} .pp-msg::placeholder{color:rgba(13,15,14,.35)}
 .${sc2} .pp-row{display:flex;gap:12px;margin-top:10px}
+.${sc2} .pp-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 .${sc2} .pp-in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:38px;border-bottom:1.5px dashed rgba(13,15,14,.26);font-size:14px;font-weight:500;color:#0d0f0e;padding:0 2px;transition:border-color .2s}
 .${sc2} .pp-in::placeholder{color:rgba(13,15,14,.42)}
 .${sc2} .pp-in:focus{border-bottom-color:var(--ac)}
 .${sc2} .pp-msg:focus-visible{outline:none}
-.${sc2} .pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
-.${sc2} .pp-err{font-size:12.5px;font-weight:600;color:var(--ac);min-height:1em}
-.${sc2} .pp-send{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:3px;background:#0b2f20;color:#f4f1ea;font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 20px -10px rgba(11,47,32,.6);transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s}
+.${sc2} .pp-foot{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px}
+.${sc2} .pp-err{flex:1 1 150px;min-width:0;max-width:100%;font-size:12.5px;font-weight:600;color:var(--ac);line-height:1.35;min-height:1em;overflow-wrap:anywhere}
+.${sc2} .pp-send{flex:0 0 auto;all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px 0 16px;border-radius:3px;background:#0b2f20;color:#f4f1ea;font-size:13.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25),0 10px 20px -10px rgba(11,47,32,.6);transition:transform .22s cubic-bezier(.3,1.6,.5,1),background .2s}
 .${sc2} .pp-send:hover{transform:translateY(-2px);background:#1a5a40}
 .${sc2} .pp-send:hover svg{transform:translate(3px,-3px) rotate(-6deg)}
 .${sc2} .pp-send svg{width:17px;height:17px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
@@ -927,6 +951,18 @@ export function PaperPlane({
               <br />
               {todayFormatted}
             </div>
+            <div className="pp-honeypot" aria-hidden="true">
+              <label htmlFor={sc2 + "-website"}>Ne pas remplir ce champ</label>
+              <input
+                id={sc2 + "-website"}
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={data.website ?? ""}
+                onChange={(e) => setData({ ...data, website: e.target.value })}
+              />
+            </div>
             <div className="pp-stamp" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M2 12.5L22 4l-6.5 17-4-7.5z" />
@@ -940,6 +976,7 @@ export function PaperPlane({
               className="pp-msg"
               aria-label="Votre message"
               placeholder={placeholder}
+              maxLength={6000}
               value={data.message}
               onChange={(e) => setData({ ...data, message: e.target.value })}
             />
@@ -949,6 +986,7 @@ export function PaperPlane({
                 aria-label="Votre nom"
                 placeholder="Votre nom"
                 value={data.name}
+                maxLength={120}
                 onChange={(e) => setData({ ...data, name: e.target.value })}
                 autoComplete="name"
               />
@@ -958,6 +996,7 @@ export function PaperPlane({
                 aria-label="Votre email"
                 placeholder="vous@email.com"
                 value={data.email}
+                maxLength={254}
                 onChange={(e) => setData({ ...data, email: e.target.value })}
                 autoComplete="email"
               />
@@ -969,9 +1008,9 @@ export function PaperPlane({
               <button
                 type="submit"
                 className="pp-send"
-                disabled={phase === "folding"}
+                disabled={phase === "sending" || phase === "folding"}
               >
-                Plier &amp; envoyer
+                {phase === "sending" ? "Envoi…" : "Plier & envoyer"}
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -994,10 +1033,7 @@ export function PaperPlane({
               <i />
             </div>
             <h3>{sentTitle}</h3>
-            <p>
-              {to} la lira très vite
-              {data.email ? <> et vous répondra à {data.email}</> : null}.
-            </p>
+            <p>{sentMessage}</p>
             <button type="button" className="pp-again" onClick={reset}>
               Écrire une autre lettre
             </button>

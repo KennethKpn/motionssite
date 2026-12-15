@@ -571,39 +571,20 @@ function qrMatrix(text: string): boolean[][] | null {
 
 const DEFAULTS = {
   educationIntro:
-    "Basé à Cotonou, j'allie ingénierie full-stack et direction artistique interactive — avec une approche orientée architecture produit, performance et accessibilité.",
+    "Étudiant en informatique à l’ESGIS Bénin, je développe mes compétences à travers des projets web et des applications concrètes.",
   education: [
     {
-      title: "Ingénierie Full-Stack & Architecture Web",
-      place: "React · Next.js · TanStack Start · TypeScript",
-      period: "2024 — 2026",
+      title: "Études en informatique",
+      place: "ESGIS Bénin",
+      period: "En cours",
       circled: true,
-    },
-    {
-      title: "Direction Artistique & Scénographie 3D",
-      place: "Three.js · GSAP · Web Animations API",
-      period: "2024 — 2026",
-    },
-    {
-      title: "Design Systems & Accessibilité WCAG",
-      place: "Tokens sémantiques, Figma & Tailwind CSS v4",
-      period: "2023 — 2026",
-      circled: true,
-    },
-    {
-      title: "Systèmes Backend & Sécurité Applicative",
-      place: "Node.js, PostgreSQL, Supabase RLS & Webhooks",
-      period: "2022 — 2025",
     },
   ] as MgnEducation[],
-  cvUrl: "https://github.com/KennethKpn",
-  cvTag: "scanner",
-  cvNote: "mon profil GitHub",
+  cvUrl: "/api/cv",
+  cvTag: "PDF",
+  cvNote: "télécharger mon CV",
   languagesTitle: "Langues",
-  languages: [
-    { name: "Français", level: "natif", value: 1 },
-    { name: "Anglais", level: "C1 · pro", value: 0.86 },
-  ] as MgnLanguage[],
+  languages: [] as MgnLanguage[],
   tools: [
     {
       name: "Figma",
@@ -654,7 +635,7 @@ const DEFAULTS = {
     "Architecture d'Information",
     "Prototypage Haute Fidélité",
     "Next.js & TanStack SSR",
-    "Accessibilité WCAG AA",
+    "Pratiques d’accessibilité web",
     "Supabase RLS & PostgreSQL",
     "APIs Node.js & Webhooks",
     "Intégration Responsive",
@@ -666,7 +647,7 @@ const DEFAULTS = {
     { title: "Grid Systems", color: "#f4f1ea" },
     { title: "Inclusive Design Patterns", color: "#1a5a40" },
   ],
-  booksNote: "mes lectures de référence",
+  booksNote: "Références design & produit",
 };
 
 /* ------------------------------------------------------------------ CSS */
@@ -1068,6 +1049,12 @@ export default function MarginaliaEducationSkills({
   const skillsRef = React.useRef<HTMLElement | null>(null);
   const [on, setOn] = React.useState(-1);
 
+  // Keep the QR destination absolute so it remains scannable on any deployment domain.
+  const cvQrUrl =
+    cvUrl && typeof window !== "undefined"
+      ? new URL(cvUrl, window.location.origin).toString()
+      : cvUrl ?? "";
+
   const colors = {
     paper: "#f4f1ea",
     night: "#0b2f20",
@@ -1135,7 +1122,7 @@ export default function MarginaliaEducationSkills({
         : 0.6;
       tEnd = Math.max(tEnd, introEnd);
 
-      // 3. Weaver picks & pastes QR card with github.qr label + Relay draws arrow & label
+      // 3. Weaver places the downloadable CV PDF QR code + Relay draws arrow and label
       const qrBox = q(".mgn-qr-item");
       const qrTag = q(".mgn-qr-tag .mgn-write");
       if (qrBox) {
@@ -1470,17 +1457,16 @@ export default function MarginaliaEducationSkills({
                     <a
                       className="mgn-qr"
                       href={cvUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={"Ouvrir le lien : " + cvUrl}
+                      download="CV-KPANOU-Kenneth-Yisse.pdf"
+                      aria-label="Télécharger le CV de KPANOU Kenneth Yissé au format PDF"
                     >
                       <span className="mgn-qr-tag">
                         <span className="mgn-write">{cvTag}</span>
                       </span>
-                      <QRCode text={cvUrl} />
+                      <QRCode text={cvQrUrl} />
                     </a>
                     <b className="ab-tag" aria-hidden="true">
-                      github.qr
+                      cv.pdf
                     </b>
                   </div>
                 </div>
