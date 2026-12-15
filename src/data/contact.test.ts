@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   createBrevoContactPayload,
   createContactMailto,
+  contactResponseErrorMessage,
   validateContactMessage,
 } from "./contact";
 
@@ -88,4 +89,21 @@ test("builds a fixed-recipient Brevo email and escapes HTML supplied by visitors
   assert.match(payload.htmlContent, /<br\/>/);
   assert.match(payload.textContent, /<script>bad\(\)<\/script>/);
   assert.deepEqual(payload.tags, ["portfolio-contact"]);
+});
+
+test("explains how to recover from a Vercel contact rate limit", () => {
+  const message = contactResponseErrorMessage(429, null);
+  assert.match(message, /patienter quelques minutes/);
+  assert.match(message, /cette connexion/);
+});
+
+test("uses a safe API error message when the response contains one", () => {
+  assert.equal(
+    contactResponseErrorMessage(400, { error: "Vérifiez votre adresse e-mail." }),
+    "Vérifiez votre adresse e-mail.",
+  );
+  assert.match(
+    contactResponseErrorMessage(502, null),
+    /service de contact est momentanément indisponible/,
+  );
 });
