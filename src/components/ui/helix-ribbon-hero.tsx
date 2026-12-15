@@ -13,9 +13,10 @@ import GlassFolder, {
  *
  * Preserves the signature "SALUT, MOI C'EST KENNETH" editorial split transition
  * on the mint-to-studio-forest canvas, while replacing the spinning 3D helix
- * with 2 aligned frosted-glass folders pulled upward into focus:
+ * with 3 aligned frosted-glass folders pulled upward into focus:
  *   1. Réalisations
  *   2. Domaines techniques
+ *   3. Hackathons & expériences
  */
 
 export interface HelixRibbonHeroProps {
@@ -34,7 +35,7 @@ export interface HelixRibbonHeroProps {
   className?: string;
 }
 
-type ArchiveCategory = "realisations" | "domaines-techniques";
+type ArchiveCategory = "realisations" | "domaines-techniques" | "experiences";
 
 interface ArchiveDetailItem {
   id: string;
@@ -185,8 +186,49 @@ const TECHNICAL_DOMAINS_ITEMS: ArchiveDetailItem[] = [
   },
 ];
 
+const HACKATHON_EXPERIENCE_ITEMS: ArchiveDetailItem[] = [
+  {
+    id: "experience-epitnet-2026",
+    category: "experiences",
+    categoryLabel: "HACKATHON · EPITNET 2026",
+    title: "Générateur de sites web par IA",
+    subtitle: "Participant · Hackathon EPITNET 2026",
+    meta: "ITNET Technologies · 3 journées · 2026",
+    summary:
+      "Prototype de génération de sites web à partir d'un formulaire, d'un modèle et de contenus personnalisés.",
+    description:
+      "Le projet associait un orchestrateur NestJS à l'API Gemini pour traiter le formulaire client, sélectionner un modèle et injecter les contenus et couleurs. L'interface React / Next.js comprenait un éditeur de code Monaco et un parcours de déploiement en un clic.",
+    highlights: [
+      { label: "Rôle", value: "Participant · Hackathon EPITNET 2026" },
+      { label: "Architecture", value: "NestJS · API Gemini · React / Next.js" },
+      { label: "Fonctionnalités", value: "Sélection de modèle · Injection de contenu · Éditeur Monaco · Déploiement" },
+    ],
+  },
+  {
+    id: "experience-cadev-devconnect-2026",
+    category: "experiences",
+    categoryLabel: "CONCOURS · CADEV 2026",
+    title: "Devconnect",
+    subtitle: "Chef d'équipe · Équipe 7",
+    meta: "Coupe d'Afrique des Développeurs · Systalink · 2026",
+    summary:
+      "Projet web présenté et soumis dans le cadre de la Coupe d'Afrique des Développeurs 2026.",
+    description:
+      "Kenneth a représenté l'Équipe 7 en qualité de chef d'équipe. Le projet Devconnect a été soumis à la CADEV 2026, organisée par Systalink. Cette fiche décrit la participation et le rôle documentés, sans revendiquer de classement ou de prix.",
+    highlights: [
+      { label: "Rôle", value: "Chef d'équipe" },
+      { label: "Équipe", value: "Équipe 7" },
+      { label: "Projet", value: "Devconnect · Projet soumis à la CADEV 2026" },
+    ],
+  },
+];
+
 const FOLDER_RECIPES: {
   technicalDomains: {
+    art: Parameters<typeof GlassFolder>[0]["art"];
+    files: FolderFile[];
+  };
+  experiences: {
     art: Parameters<typeof GlassFolder>[0]["art"];
     files: FolderFile[];
   };
@@ -232,6 +274,39 @@ const FOLDER_RECIPES: {
         name: "TypeScript & UI Sys.",
         meta: "TypeScript",
         art: "aurora",
+      },
+    ],
+  },
+  experiences: {
+    art: {
+      style: "streak",
+      colors: [
+        "#10151c",
+        "#26344b",
+        "#55718e",
+        "#543c2c",
+        "#b56f3f",
+        "#e6b86a",
+        "#f4e5c7",
+      ],
+      scale: 0.72,
+      warp: 1.8,
+      angle: -0.34,
+      gloss: 0.3,
+      veins: 0.12,
+    },
+    files: [
+      {
+        id: "experience-epitnet-2026",
+        name: "EPITNET · Générateur IA",
+        meta: "Hackathon · 2026",
+        art: "aurora",
+      },
+      {
+        id: "experience-cadev-devconnect-2026",
+        name: "CADEV · Devconnect",
+        meta: "Chef d'équipe · Équipe 7",
+        art: "dusk",
       },
     ],
   },
@@ -322,8 +397,8 @@ export default function HelixRibbonHero({
   name = "Kenneth",
   portrait = "/assets/personalized/hero-cutout.png",
   portraitAlt = "Portrait de Kenneth KPANOU",
-  count = "( 02 dossiers · archives )",
-  bio = "Kenneth KPANOU conçoit des interfaces, architectures full-stack et expériences interactives — explorez ses projets et ses domaines techniques.",
+  count = "( 03 dossiers · archives )",
+  bio = "Kenneth KPANOU conçoit des interfaces et des produits full-stack — explorez ses réalisations, ses domaines techniques et ses expériences collectives.",
   scrollHint = "Faites défiler ↓",
   autoPlay = false,
   fontHref = null,
@@ -343,6 +418,7 @@ export default function HelixRibbonHero({
   const modalReturnFocusRef = React.useRef<HTMLElement | null>(null);
   const folderSlot0Ref = React.useRef<HTMLDivElement | null>(null);
   const folderSlot1Ref = React.useRef<HTMLDivElement | null>(null);
+  const folderSlot2Ref = React.useRef<HTMLDivElement | null>(null);
 
   const [ready, setReady] = React.useState(false);
   const [reduced, setReduced] = React.useState(false);
@@ -474,6 +550,7 @@ export default function HelixRibbonHero({
     const slots = [
       folderSlot0Ref.current,
       folderSlot1Ref.current,
+      folderSlot2Ref.current,
     ];
     if (
       !ready ||
@@ -560,16 +637,19 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch);
       }
 
-      // Compute folder dimensions so both folders align cleanly on one row on >=760px
+      // On mobile, show two folders on the first row and center the third below.
+      // On desktop, size all three to fit on one row without horizontal overflow.
       if (mobile) {
-        const mw = Math.max(150, Math.min(250, Math.floor((W - 2 * g - 20) / 2)));
+        const mobileGap = 18;
+        const availableWidth = W - 2 * g;
+        const mw = Math.max(124, Math.min(250, Math.floor((availableWidth - mobileGap) / 2)));
         setFolderWidth(mw);
-        setFolderGap(18);
+        setFolderGap(mobileGap);
       } else {
-        const rowGap = Math.round(Math.min(44, Math.max(18, W * 0.025)));
-        const maxByWidth = Math.floor((W - 2 * g - rowGap) / 2);
-        const maxByHeight = Math.floor((H - 220) * 0.72);
-        const fw = Math.max(196, Math.min(312, maxByWidth, maxByHeight));
+        const rowGap = Math.round(Math.min(38, Math.max(16, W * 0.02)));
+        const maxByWidth = Math.floor((W - 2 * g - rowGap * 2) / 3);
+        const maxByHeight = Math.floor((H - 220) * 0.68);
+        const fw = Math.max(172, Math.min(312, maxByWidth, maxByHeight));
         setFolderWidth(fw);
         setFolderGap(rowGap);
       }
@@ -747,7 +827,9 @@ export default function HelixRibbonHero({
     const list =
       category === "realisations"
         ? realizationDetails
-        : TECHNICAL_DOMAINS_ITEMS;
+        : category === "domaines-techniques"
+          ? TECHNICAL_DOMAINS_ITEMS
+          : HACKATHON_EXPERIENCE_ITEMS;
     if (!list.length) return;
     const found = id ? list.findIndex((item) => item.id === id) : -1;
     setModalState({
@@ -759,7 +841,9 @@ export default function HelixRibbonHero({
   const activeList: ArchiveDetailItem[] = modalState
     ? modalState.category === "realisations"
       ? realizationDetails
-      : TECHNICAL_DOMAINS_ITEMS
+      : modalState.category === "domaines-techniques"
+        ? TECHNICAL_DOMAINS_ITEMS
+        : HACKATHON_EXPERIENCE_ITEMS
     : [];
   const selectedItem =
     modalState && activeList.length
@@ -851,7 +935,7 @@ export default function HelixRibbonHero({
             style={{ opacity: 0 }}
           >
             <span className="hrh-folders-kicker">
-              Archives Studio · 02 Dossiers classés
+              Archives Studio · 03 Dossiers classés
             </span>
             <span className="hrh-folders-sub">
               Survoler pour incliner · Cliquer sur un dossier pour ouvrir
@@ -947,6 +1031,49 @@ export default function HelixRibbonHero({
               <span className="hrh-folder-caption">
                 <span className="hrh-folder-dot" aria-hidden="true" />
                 02 · TypeScript, React, motion &amp; data
+              </span>
+            </div>
+
+            {/* Dossier 3 : Hackathons & expériences */}
+            <div
+              ref={folderSlot2Ref}
+              className="hrh-folder-slot"
+              data-accent="amber"
+              data-active={activeFolder === 2 || undefined}
+              style={{ opacity: 0 }}
+            >
+              <GlassFolder
+                label="Hackathons & expériences"
+                meta="2 expériences documentées"
+                tone="light"
+                art={FOLDER_RECIPES.experiences.art as FolderArt}
+                seed={31}
+                width={folderWidth}
+                appear={false}
+                action="more"
+                labelPlacement="bottom-left"
+                open={activeFolder === 2}
+                onOpenChange={(next) => setActiveFolder(next ? 2 : null)}
+                files={FOLDER_RECIPES.experiences.files}
+                onFileSelect={(file, idx) =>
+                  openModalForId("experiences", file.id, idx)
+                }
+                menu={[
+                  {
+                    label: "Hackathon EPITNET 2026",
+                    onSelect: () =>
+                      openModalForId("experiences", "experience-epitnet-2026"),
+                  },
+                  {
+                    label: "CADEV 2026 · Devconnect",
+                    onSelect: () =>
+                      openModalForId("experiences", "experience-cadev-devconnect-2026"),
+                  },
+                ]}
+              />
+              <span className="hrh-folder-caption">
+                <span className="hrh-folder-dot" aria-hidden="true" />
+                03 · Hackathons, concours &amp; projets d'équipe
               </span>
             </div>
 
